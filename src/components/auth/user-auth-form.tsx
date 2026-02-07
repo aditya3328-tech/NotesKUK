@@ -136,7 +136,7 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
           </div>
           <Button disabled={isLoading} className="font-semibold">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {variant === 'signup' ? 'Create account' : 'Sign In'}
+            {variant === 'signup' ? 'Sign Up' : 'Sign In'}
           </Button>
         </div>
       </form>

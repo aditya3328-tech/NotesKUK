@@ -1,12 +1,11 @@
 'use client';
 import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
 import { Button } from '../ui/button';
 import { LockKeyhole } from 'lucide-react';
@@ -25,27 +24,26 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
   }
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="text-center p-6 sm:p-8 max-w-[90vw] sm:max-w-md">
-        <AlertDialogHeader className="flex flex-col items-center gap-4">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="text-center p-6 sm:p-8 max-w-[90vw] sm:max-w-sm rounded-lg">
+        <DialogHeader className="flex flex-col items-center gap-4">
             <div className="rounded-full bg-primary/10 p-3 sm:p-4 text-primary">
                 <LockKeyhole className="h-8 w-8 sm:h-10 sm:w-10" />
             </div>
-            <AlertDialogTitle className="text-xl sm:text-2xl font-headline">Unlock Full Access</AlertDialogTitle>
-            <AlertDialogDescription className="text-sm sm:text-base">
+            <DialogTitle className="text-xl sm:text-2xl font-headline">Unlock Full Access</DialogTitle>
+            <DialogDescription className="text-sm sm:text-base text-muted-foreground">
                 To continue, please log in or create an account. Join our community and unlock all features!
-            </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter className="flex-col gap-3 w-full !justify-center pt-4">
+            </DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-col sm:flex-row gap-3 w-full justify-center pt-4">
           <Button onClick={() => handleAction('/login')} size="lg" className="w-full font-semibold">
-              Login to Your Account
+              Login
           </Button>
           <Button onClick={() => handleAction('/signup')} size="lg" variant="outline" className="w-full font-semibold">
-              Create a New Account
+              Sign Up
           </Button>
-           <Button variant="ghost" onClick={() => onOpenChange(false)} className="mt-2 text-sm">Maybe Later</Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
