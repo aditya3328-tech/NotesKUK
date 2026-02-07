@@ -78,6 +78,13 @@ const videosData: Omit<Video, 'youtubeId' | 'thumbnailUrl'>[] = [
     youtubeUrl: 'https://www.youtube.com/watch?v=irqbmMNs2Bo',
     subjectName: 'CSE',
     duration: '10:00:00'
+  },
+  {
+    id: '8',
+    title: 'Complete DBMS One Shot Video',
+    youtubeUrl: 'https://www.youtube.com/watch?v=YRnjGeQbsHQ',
+    subjectName: 'CSE',
+    duration: '5:02:49'
   }
 ];
 
