@@ -26,13 +26,13 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="text-center p-8">
+      <AlertDialogContent className="text-center p-6 sm:p-8 max-w-[90vw] sm:max-w-md">
         <AlertDialogHeader className="flex flex-col items-center gap-4">
-            <div className="rounded-full bg-primary/10 p-4 text-primary">
-                <LockKeyhole className="h-10 w-10" />
+            <div className="rounded-full bg-primary/10 p-3 sm:p-4 text-primary">
+                <LockKeyhole className="h-8 w-8 sm:h-10 sm:w-10" />
             </div>
-            <AlertDialogTitle className="text-2xl font-headline">Unlock Full Access</AlertDialogTitle>
-            <AlertDialogDescription className="text-base">
+            <AlertDialogTitle className="text-xl sm:text-2xl font-headline">Unlock Full Access</AlertDialogTitle>
+            <AlertDialogDescription className="text-sm sm:text-base">
                 To continue, please log in or create an account. Join our community and unlock all features!
             </AlertDialogDescription>
         </AlertDialogHeader>
@@ -43,7 +43,7 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
           <Button onClick={() => handleAction('/signup')} size="lg" variant="outline" className="w-full font-semibold">
               Create a New Account
           </Button>
-           <Button variant="ghost" onClick={() => onOpenChange(false)} className="mt-2">Maybe Later</Button>
+           <Button variant="ghost" onClick={() => onOpenChange(false)} className="mt-2 text-sm">Maybe Later</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
