@@ -11,8 +11,7 @@ import {
   signInWithPopup,
   type User,
 } from 'firebase/auth';
-import { useFirebase, setDocumentNonBlocking } from '@/firebase';
-import { doc } from 'firebase/firestore';
+import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
@@ -21,7 +20,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
-import type { AppUser } from '@/lib/types';
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   variant: 'login' | 'signup';
@@ -38,7 +36,7 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const { toast } = useToast();
   const router = useRouter();
-  const { auth, firestore } = useFirebase();
+  const { auth } = useFirebase();
 
   const {
     register,
@@ -48,30 +46,32 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     resolver: zodResolver(formSchema),
   });
 
-  const handleAuthSuccess = (user: User, isNewUser: boolean = false) => {
-    const userProfile: AppUser = {
-      uid: user.uid,
-      email: user.email,
-      displayName: user.displayName || user.email?.split('@')[0] || 'New User',
-      photoURL: user.photoURL,
-      role: 'student',
-    };
-    const userDocRef = doc(firestore, 'users', user.uid);
-    // Non-blocking write to Firestore
-    setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
-    
+  const handleAuthSuccess = (isNewUser: boolean = false) => {
     toast({ title: isNewUser ? 'Account created successfully!' : 'Logged in successfully!' });
     router.push('/dashboard');
   };
 
   const handleAuthError = (error: any, context: string) => {
+    let description = 'An unexpected error occurred. Please try again.';
+    
+    if (context === 'login') {
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        description = 'Email or password is incorrect';
+      }
+    } else if (context === 'signup') {
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'User already exists. Please sign in';
+      }
+    }
+
     // Don't show a toast for user-cancelled popups
     if (error.code === 'auth/popup-closed-by-user') {
       return;
     }
+    
     toast({
-      title: `${context} failed`,
-      description: error.message,
+      title: `${variant === 'signup' ? 'Sign up' : 'Sign in'} failed`,
+      description,
       variant: 'destructive',
     });
   };
@@ -80,14 +80,14 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     setIsLoading(true);
     try {
       if (variant === 'signup') {
-        const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-        handleAuthSuccess(userCredential.user, true);
+        await createUserWithEmailAndPassword(auth, data.email, data.password);
+        handleAuthSuccess(true);
       } else {
-        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
-        handleAuthSuccess(userCredential.user, false);
+        await signInWithEmailAndPassword(auth, data.email, data.password);
+        handleAuthSuccess(false);
       }
     } catch (error: any) {
-      handleAuthError(error, variant === 'signup' ? 'Sign up' : 'Sign in');
+      handleAuthError(error, variant);
     } finally {
       setIsLoading(false);
     }
@@ -97,9 +97,8 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     setIsLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      const userCredential = await signInWithPopup(auth, provider);
-      const isNewUser = userCredential.user.metadata.creationTime === userCredential.user.metadata.lastSignInTime;
-      handleAuthSuccess(userCredential.user, isNewUser);
+      await signInWithPopup(auth, provider);
+      handleAuthSuccess(false); // Can't easily determine if new user without DB lookup
     } catch (error: any) {
        handleAuthError(error, 'Google Sign-In');
     } finally {
