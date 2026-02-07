@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  type User,
 } from 'firebase/auth';
 import { useFirebase, setDocumentNonBlocking } from '@/firebase';
 import { doc } from 'firebase/firestore';
@@ -47,34 +48,46 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     resolver: zodResolver(formSchema),
   });
 
+  const handleAuthSuccess = (user: User, isNewUser: boolean = false) => {
+    const userProfile: AppUser = {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName || user.email?.split('@')[0] || 'New User',
+      photoURL: user.photoURL,
+      role: 'student',
+    };
+    const userDocRef = doc(firestore, 'users', user.uid);
+    // Non-blocking write to Firestore
+    setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
+    
+    toast({ title: isNewUser ? 'Account created successfully!' : 'Logged in successfully!' });
+    router.push('/dashboard');
+  };
+
+  const handleAuthError = (error: any, context: string) => {
+    // Don't show a toast for user-cancelled popups
+    if (error.code === 'auth/popup-closed-by-user') {
+      return;
+    }
+    toast({
+      title: `${context} failed`,
+      description: error.message,
+      variant: 'destructive',
+    });
+  };
+
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
     try {
       if (variant === 'signup') {
         const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-        const user = userCredential.user;
-        const userProfile: AppUser = {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.email?.split('@')[0] || 'New User',
-          photoURL: user.photoURL,
-          role: 'student',
-        };
-        const userDocRef = doc(firestore, 'users', user.uid);
-        setDocumentNonBlocking(userDocRef, userProfile, {});
-        toast({ title: 'Account created successfully!' });
-        router.push('/dashboard');
+        handleAuthSuccess(userCredential.user, true);
       } else {
-        await signInWithEmailAndPassword(auth, data.email, data.password);
-        toast({ title: 'Logged in successfully!' });
-        router.push('/dashboard');
+        const userCredential = await signInWithEmailAndPassword(auth, data.email, data.password);
+        handleAuthSuccess(userCredential.user, false);
       }
     } catch (error: any) {
-      toast({
-        title: 'Authentication failed',
-        description: error.message,
-        variant: 'destructive',
-      });
+      handleAuthError(error, variant === 'signup' ? 'Sign up' : 'Sign in');
     } finally {
       setIsLoading(false);
     }
@@ -85,24 +98,10 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     try {
       const provider = new GoogleAuthProvider();
       const userCredential = await signInWithPopup(auth, provider);
-      const user = userCredential.user;
-       const userProfile: AppUser = {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName,
-          photoURL: user.photoURL,
-          role: 'student',
-        };
-      const userDocRef = doc(firestore, 'users', user.uid);
-      setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
-      toast({ title: 'Signed in with Google!' });
-      router.push('/dashboard');
+      const isNewUser = userCredential.user.metadata.creationTime === userCredential.user.metadata.lastSignInTime;
+      handleAuthSuccess(userCredential.user, isNewUser);
     } catch (error: any) {
-       toast({
-        title: 'Google Sign-In failed',
-        description: error.message,
-        variant: 'destructive',
-      });
+       handleAuthError(error, 'Google Sign-In');
     } finally {
       setIsLoading(false);
     }
