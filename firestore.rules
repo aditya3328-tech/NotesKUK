@@ -1,0 +1,204 @@
+/**
+ * # Firestore Security Rules for StudyLoops Admin
+ *
+ * ## Core Philosophy
+ * This ruleset enforces a strict role-based access control (RBAC) model, clearly
+ * delineating permissions between two primary roles: 'admin' and 'student'.
+ * The core principle is that all content (semesters, subjects, notes, videos, tests)
+ * is publicly readable by any authenticated user (students), but can only be created,
+ * modified, or deleted by users with the 'admin' role. This allows a separate admin
+ * panel to safely manage all application content while the student-facing app
+ * remains a read-only consumer.
+ *
+ * ## Data Structure
+ * The data is organized into several flat, top-level collections for simplicity and
+ * performance (e.g., /semesters, /subjects, /notes). There are no nested subcollections
+ * for content, which simplifies security rules and queries.
+ *
+ * ## Key Security Decisions
+ * - **Admin Role Management**: Admin status is not determined by a field on a user's
+ *   document. Instead, it is granted by the existence of a document in a separate,
+ *   locked-down `/roles_admin/{userId}` collection. This is a highly secure and
+ *   performant pattern that avoids costly `get()` calls in other rules. A single
+ *   `exists()` check is all that's needed to verify admin privileges.
+ * - **Default Read Access**: All educational content collections are readable by any
+ *   user who is signed in. This is a safe default for a student-focused application.
+ *   Unauthenticated access is denied.
+ * - **User Data Privacy**: Users can only read their own document from the `/users`
+ *   collection. Listing all users is a privileged action reserved for admins. Users
+ *   are permitted to create their own user document upon sign-up, but all subsequent
+ *   modifications (e.g., blocking, role changes) must be performed by an admin.
+ *
+ * ## Denormalization for Authorization
+ * The use of the `/roles_admin` collection is a deliberate denormalization strategy.
+ * By creating a document like `/roles_admin/some_admin_uid`, we grant that user
+ * admin rights across the entire database. This avoids needing to read the `role`
+ * field from `/users/{userId}` every time we need to check for admin permissions,
+ * resulting in faster, cheaper, and more secure rule execution.
+ *
+ * ## Structural Segregation
+ * This ruleset does not require structural segregation (e.g., private vs. public
+ * collections) because the access model is uniform across all content: all content is
+ * considered public for signed-in users. The security is enforced at the permission
+ * level (read vs. write) rather than through data location.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------------------------------------------------------------
+    // Helper Functions
+    // ---------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the request comes from the owner of the document.
+     * @param userId The user ID to check against the authenticated user's UID.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the requesting user has admin privileges.
+     * Admin status is granted by the existence of a document in the `roles_admin` collection.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Ensures an update or delete operation targets an existing document.
+     * Combines an admin check with an existence check for write operations.
+     */
+    function isAdminAndExistingDoc() {
+      return isAdmin() && resource != null;
+    }
+
+    // ---------------------------------------------------------------------
+    // Collection Rules
+    // ---------------------------------------------------------------------
+
+    /**
+     * @description Manages user profile data. Users can create their own profile and view it.
+     *              Only admins can view all users or modify/delete user profiles.
+     * @path /users/{userId}
+     * @allow (create) An authenticated user creating their own user document: `users/user_123`.
+     * @deny (list) A regular student trying to list all users in the system.
+     * @principle Restricts access to a user's own data tree and grants admins full oversight.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Controls admin privileges. The existence of a document here grants admin rights.
+     *              This collection is locked down so only existing admins can manage it.
+     * @path /roles_admin/{userId}
+     * @allow (create) An existing admin creating a document for a new admin: `roles_admin/new_admin_456`.
+     * @deny (create) A non-admin user trying to create a document to grant themselves admin rights.
+     * @principle Secures the role management system itself, preventing privilege escalation.
+     */
+    match /roles_admin/{userId} {
+      allow get: if isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Manages academic semesters. Viewable by all signed-in users, writable only by admins.
+     * @path /semesters/{semesterId}
+     * @allow (get) A signed-in student fetching a semester's details.
+     * @deny (create) A signed-in student attempting to create a new semester.
+     * @principle Enforces public read access for authenticated users with admin-only writes.
+     */
+    match /semesters/{semesterId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Manages subjects within semesters. Viewable by all signed-in users, writable only by admins.
+     * @path /subjects/{subjectId}
+     * @allow (list) A signed-in student listing all available subjects.
+     * @deny (update) A signed-in student attempting to rename a subject.
+     * @principle Enforces public read access for authenticated users with admin-only writes.
+     */
+    match /subjects/{subjectId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Manages links to notes, syllabi, and other documents. Viewable by all signed-in users, writable only by admins.
+     * @path /notes/{noteId}
+     * @allow (get) A signed-in student accessing the notes for a specific subject.
+     * @deny (delete) A signed-in student attempting to delete a note document.
+     * @principle Enforces public read access for authenticated users with admin-only writes.
+     */
+    match /notes/{noteId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Manages links to video lectures. Viewable by all signed-in users, writable only by admins.
+     * @path /videos/{videoId}
+     * @allow (list) A signed-in student listing all videos for a subject.
+     * @deny (create) A signed-in student attempting to add a new video link.
+     * @principle Enforces public read access for authenticated users with admin-only writes.
+     */
+    match /videos/{videoId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Manages quiz/test metadata. Viewable by all signed-in users, writable only by admins.
+     * @path /tests/{testId}
+     * @allow (get) A signed-in student viewing the details of a test before starting it.
+     * @deny (update) A signed-in student attempting to change the duration of a test.
+     * @principle Enforces public read access for authenticated users with admin-only writes.
+     */
+    match /tests/{testId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+
+    /**
+     * @description Manages individual questions for tests. Viewable by all signed-in users, writable only by admins.
+     * @path /questions/{questionId}
+     * @allow (list) A signed-in student fetching questions for a test they are taking.
+     * @deny (create) A signed-in student attempting to add a new question to a test.
+     * @principle Enforces public read access for authenticated users with admin-only writes.
+     */
+    match /questions/{questionId} {
+      allow get, list: if isSignedIn();
+      allow create: if isAdmin();
+      allow update: if isAdminAndExistingDoc();
+      allow delete: if isAdminAndExistingDoc();
+    }
+  }
+}
