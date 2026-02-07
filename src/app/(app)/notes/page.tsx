@@ -99,7 +99,7 @@ export default function NotesPage() {
         <div className="max-w-7xl mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
             {semesterNotes.map(({ semester, subjects }) => (
-              <Card key={semester} className="flex flex-col">
+              <Card key={semester} className="flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-4">
                     <Book className="h-6 w-6 text-primary" />
