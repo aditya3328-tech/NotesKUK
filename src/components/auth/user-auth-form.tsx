@@ -9,7 +9,6 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
-  type User,
 } from 'firebase/auth';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -46,27 +45,25 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     resolver: zodResolver(formSchema),
   });
 
-  const handleAuthSuccess = (isNewUser: boolean = false) => {
-    toast({ title: isNewUser ? 'Account created successfully!' : 'Logged in successfully!' });
+  const handleAuthSuccess = () => {
+    toast({ title: variant === 'signup' ? 'Account created successfully!' : 'Logged in successfully!' });
     router.push('/dashboard');
   };
 
-  const handleAuthError = (error: any, context: string) => {
+  const handleAuthError = (error: any) => {
     let description = 'An unexpected error occurred. Please try again.';
-    
-    if (context === 'login') {
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        description = 'Email or password is incorrect';
-      }
-    } else if (context === 'signup') {
-      if (error.code === 'auth/email-already-in-use') {
-        description = 'User already exists. Please sign in';
-      }
-    }
 
-    // Don't show a toast for user-cancelled popups
-    if (error.code === 'auth/popup-closed-by-user') {
-      return;
+    switch (error.code) {
+      case 'auth/invalid-credential':
+      case 'auth/user-not-found':
+      case 'auth/wrong-password':
+        description = 'Email or password is incorrect';
+        break;
+      case 'auth/email-already-in-use':
+        description = 'User already exists. Please sign in';
+        break;
+      case 'auth/popup-closed-by-user':
+        return; // Don't show a toast for this
     }
     
     toast({
@@ -81,13 +78,12 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     try {
       if (variant === 'signup') {
         await createUserWithEmailAndPassword(auth, data.email, data.password);
-        handleAuthSuccess(true);
       } else {
         await signInWithEmailAndPassword(auth, data.email, data.password);
-        handleAuthSuccess(false);
       }
+      handleAuthSuccess();
     } catch (error: any) {
-      handleAuthError(error, variant);
+      handleAuthError(error);
     } finally {
       setIsLoading(false);
     }
@@ -98,9 +94,9 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     try {
       const provider = new GoogleAuthProvider();
       await signInWithPopup(auth, provider);
-      handleAuthSuccess(false); // Can't easily determine if new user without DB lookup
+      handleAuthSuccess();
     } catch (error: any) {
-       handleAuthError(error, 'Google Sign-In');
+       handleAuthError(error);
     } finally {
       setIsLoading(false);
     }
@@ -153,7 +149,6 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
         {isLoading ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
-          // Using Github as a placeholder for Google icon
           <svg className="mr-2 h-4 w-4" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Google</title><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.83 0-6.94-3.1-6.94-6.94s3.1-6.94 6.94-6.94c2.2 0 3.58.88 4.42 1.68l2.52-2.42C18.13 2.2 15.47 1 12.48 1 5.88 1 1 5.88 1 12.48s4.88 11.48 11.48 11.48c6.48 0 11.02-4.56 11.02-11.02 0-.74-.07-1.47-.2-2.18z" fill="currentColor"/></svg>
         )}{' '}
         Google
