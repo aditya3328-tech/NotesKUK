@@ -8,7 +8,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Search, FileText } from 'lucide-react';
-import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
+import { LoginDialog } from '@/components/auth/login-dialog';
 
 const materials = [
   {
@@ -88,6 +89,8 @@ const materials = [
 export default function MaterialsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState('All');
+  const { user } = useAuth();
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
 
   const categories = ['All', 'Math', 'Science', 'CSE', 'Engineering', 'Humanities'];
 
@@ -97,8 +100,17 @@ export default function MaterialsPage() {
     return matchesCategory && matchesSearch;
   });
 
+  const handleOpenPdf = (pdfUrl: string) => {
+    if (user) {
+      window.open(pdfUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      setShowLoginDialog(true);
+    }
+  };
+
   return (
     <>
+      <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
       <PageHeader
         title="Study Materials"
         description="Access a vast library of PDFs and resources."
@@ -147,10 +159,8 @@ export default function MaterialsPage() {
                                 <p className="text-muted-foreground text-sm">{material.description}</p>
                             </CardContent>
                             <CardFooter>
-                                <Button asChild className="w-full font-semibold">
-                                    <Link href={material.pdfUrl} target="_blank" rel="noopener noreferrer">
-                                        Open PDF <FileText className="ml-2 h-4 w-4" />
-                                    </Link>
+                                <Button onClick={() => handleOpenPdf(material.pdfUrl)} className="w-full font-semibold">
+                                    Open PDF <FileText className="ml-2 h-4 w-4" />
                                 </Button>
                             </CardFooter>
                         </Card>

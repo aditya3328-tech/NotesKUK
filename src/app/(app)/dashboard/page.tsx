@@ -1,14 +1,44 @@
 'use client';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/use-auth';
 import { ArrowRight, BookOpen, ClipboardList, PlayCircle } from 'lucide-react';
 import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardPage() {
-  const { profile } = useAuth();
+  const { profile, user, loading } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    }
+  }, [user, loading, router]);
   
+  if (loading || !user) {
+    return (
+      <>
+        <PageHeader title="Dashboard" description="Loading your learning journey..." />
+        <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8 space-y-8">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+              <Skeleton className="h-28" />
+            </div>
+            <div className="grid gap-8 md:grid-cols-2">
+                <Skeleton className="h-48" />
+                <Skeleton className="h-48" />
+            </div>
+        </div>
+      </>
+    );
+  }
+
   const stats = [
     { title: "Videos Watched", value: 0, icon: PlayCircle },
     { title: "Notes Opened", value: 0, icon: BookOpen },

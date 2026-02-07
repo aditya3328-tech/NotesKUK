@@ -13,11 +13,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Header } from '@/components/layout/header';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useState } from 'react';
-import { useAuth } from '@/hooks/use-auth';
-import { useRouter } from 'next/navigation';
-import { LoginDialog } from '@/components/auth/login-dialog';
-
 
 const features = [
   {
@@ -71,23 +66,10 @@ const stats = [
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-background');
-  const { user } = useAuth();
-  const router = useRouter();
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-
-  const handleFeatureClick = (href: string) => {
-    const protectedRoutes = ['/materials', '/notes', '/videos', '/tests'];
-    if (protectedRoutes.includes(href) && !user) {
-        setShowLoginDialog(true);
-    } else {
-        router.push(href);
-    }
-  };
-
+  
   return (
     <div className="flex flex-col min-h-screen">
       <Header />
-      <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
       <main className="flex-grow">
         <section className="relative py-20 md:py-32 bg-background">
           {heroImage && (
@@ -156,9 +138,11 @@ export default function Home() {
                   </CardHeader>
                   <CardContent>
                     <p className="text-muted-foreground mb-4">{feature.description}</p>
-                    <Button variant="outline" className="w-full" onClick={() => handleFeatureClick(feature.href)}>
-                      Explore
-                      <ArrowRight className="ml-auto" />
+                    <Button variant="outline" className="w-full" asChild>
+                      <Link href={feature.href}>
+                        Explore
+                        <ArrowRight className="ml-auto" />
+                      </Link>
                     </Button>
                   </CardContent>
                 </Card>
