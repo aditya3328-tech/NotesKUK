@@ -5,6 +5,8 @@ import { Logo } from '@/components/logo';
 import { UserButton } from '@/components/auth/user-button';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
+import { LoginDialog } from '../auth/login-dialog';
 
 const navLinks = [
   { href: '/', label: 'Home' },
@@ -16,8 +18,12 @@ const navLinks = [
   { href: '/dashboard', label: 'Dashboard' },
 ];
 
+const protectedRoutes = ['/materials', '/notes', '/videos', '/tests', '/settings', '/dashboard'];
+
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const { user } = useAuth();
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -27,6 +33,13 @@ export function Header() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const handleProtectedLinkClick = (e: React.MouseEvent, href: string) => {
+    if (protectedRoutes.includes(href) && !user) {
+      e.preventDefault();
+      setShowLoginDialog(true);
+    }
+  };
+
   return (
     <header
       className={cn(
@@ -34,6 +47,7 @@ export function Header() {
         isScrolled ? 'bg-background/80 backdrop-blur-sm border-b' : 'bg-transparent'
       )}
     >
+      <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Logo className={isScrolled ? 'text-foreground' : 'text-white'} />
@@ -42,6 +56,7 @@ export function Header() {
               <Link
                 key={link.href}
                 href={link.href}
+                onClick={(e) => handleProtectedLinkClick(e, link.href)}
                 className={cn(
                   'transition-colors hover:text-primary',
                   isScrolled ? 'text-foreground' : 'text-primary-foreground/80 hover:text-white'
