@@ -9,6 +9,7 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  updateProfile,
 } from 'firebase/auth';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -77,7 +78,10 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     setIsLoading(true);
     try {
       if (variant === 'signup') {
-        await createUserWithEmailAndPassword(auth, data.email, data.password);
+        const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
+        await updateProfile(userCredential.user, {
+            displayName: data.email.split('@')[0],
+        });
       } else {
         await signInWithEmailAndPassword(auth, data.email, data.password);
       }
