@@ -1,75 +1,64 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Image from 'next/image';
 import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Search, Play, Clock } from 'lucide-react';
 import { VideoPlayerDialog } from '@/components/video-player-dialog';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { useAuth } from '@/hooks/use-auth';
 import { LoginDialog } from '@/components/auth/login-dialog';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
-const videos = [
-  {
-    id: 1,
-    title: 'Calculus: Derivatives Explained',
-    description: 'A complete guide to understanding derivatives in calculus.',
-    category: 'Maths',
-    youtubeId: 'N2Y2E_G2A2E',
-    duration: '15:23',
-    thumbnailId: 'video-thumb-math',
-  },
-  {
-    id: 2,
-    title: 'C++: Understanding Pointers',
-    description: 'An in-depth explanation of pointers, memory, and addresses.',
-    category: 'CSE',
-    youtubeId: '6pmWTC0uB9Y',
-    duration: '25:45',
-    thumbnailId: 'video-thumb-cse',
-  },
-  {
-    id: 3,
-    title: 'Physics: Newton\'s Laws of Motion',
-    description: 'Discover the three fundamental laws of motion.',
-    category: 'Physics',
-    youtubeId: 'kKKM8Y-u7ds',
-    duration: '12:10',
-    thumbnailId: 'video-thumb-physics',
-  },
-  {
-    id: 4,
-    title: 'Mechanical Eng: Thermodynamics',
-    description: 'Learn the basic principles of thermodynamics and energy.',
-    category: 'Mechanical',
-    youtubeId: 'GTj3q3fP-FE',
-    duration: '18:55',
-    thumbnailId: 'video-thumb-mech',
-  },
-];
+const getYouTubeId = (url: string): string | null => {
+  if (!url) return null;
+  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const match = url.match(regExp);
+  return (match && match[2] && match[2].length === 11) ? match[2] : null;
+};
 
-type Video = (typeof videos)[0] & { thumbnail?: (typeof PlaceHolderImages)[0] };
+type Video = {
+  id: string;
+  title: string;
+  youtubeUrl: string;
+  subjectId: string;
+  youtubeId?: string | null;
+  thumbnailUrl?: string;
+  subjectName?: string;
+};
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const [category, setCategory] = useState('All');
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
+  const firestore = useFirestore();
 
-  const categories = ['All', 'CSE', 'Mechanical', 'Maths', 'Physics'];
+  const { data: videos, isLoading: videosLoading } = useCollection<Video>(useMemoFirebase(() => firestore ? collection(firestore, 'videos') : null, [firestore]));
+  const { data: subjects, isLoading: subjectsLoading } = useCollection(useMemoFirebase(() => firestore ? collection(firestore, 'subjects') : null, [firestore]));
 
-  const filteredVideos = videos.filter(video => {
-    const matchesCategory = category === 'All' || video.category === category;
-    const matchesSearch = video.title.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
-  }).map(v => {
-    const thumbnail = PlaceHolderImages.find(img => img.id === v.thumbnailId);
-    return { ...v, thumbnail };
+  const isLoading = authLoading || videosLoading || subjectsLoading;
+
+  const processedVideos = useMemo(() => {
+    if (!videos || !subjects) return [];
+    return videos.map(video => {
+      const youtubeId = getYouTubeId(video.youtubeUrl);
+      const subject = subjects.find(s => s.id === video.subjectId);
+      return {
+        ...video,
+        youtubeId,
+        thumbnailUrl: youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : undefined,
+        subjectName: subject?.name || 'General',
+      };
+    });
+  }, [videos, subjects]);
+
+  const filteredVideos = processedVideos.filter(video => {
+    return video.title.toLowerCase().includes(searchTerm.toLowerCase());
   });
 
   const handlePlayVideo = (video: Video) => {
@@ -83,7 +72,7 @@ export default function VideosPage() {
   return (
     <>
       <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
-      {selectedVideo && (
+      {selectedVideo && selectedVideo.youtubeId && (
         <VideoPlayerDialog
           open={!!selectedVideo}
           onOpenChange={(open) => !open && setSelectedVideo(null)}
@@ -107,46 +96,52 @@ export default function VideosPage() {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-                <Tabs value={category} onValueChange={setCategory} className="w-full md:w-auto">
-                    <TabsList className="grid w-full grid-cols-3 sm:grid-cols-5 md:w-auto md:grid-cols-none md:flex">
-                        {categories.map(cat => (
-                             <TabsTrigger key={cat} value={cat}>{cat}</TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
             </div>
 
-            {filteredVideos.length > 0 ? (
+            {isLoading ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="flex flex-col overflow-hidden rounded-lg">
+                    <CardHeader className="p-0 relative">
+                       <Skeleton className="aspect-video w-full" />
+                    </CardHeader>
+                    <CardContent className="p-4 flex-grow space-y-2">
+                       <Skeleton className="h-4 w-1/4" />
+                       <Skeleton className="h-6 w-3/4" />
+                       <Skeleton className="h-4 w-full" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : filteredVideos.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredVideos.map(video => (
                         <Card key={video.id} className="flex flex-col overflow-hidden rounded-lg border-2 border-transparent transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl hover:border-primary hover:-translate-y-2 group cursor-pointer" onClick={() => handlePlayVideo(video)}>
                             <CardHeader className="p-0 relative">
-                                {video.thumbnail && (
+                                {video.thumbnailUrl ? (
                                     <div className="aspect-video overflow-hidden">
                                         <Image
-                                          src={video.thumbnail.imageUrl}
-                                          alt={video.thumbnail.description}
+                                          src={video.thumbnailUrl}
+                                          alt={video.title}
                                           width={600}
                                           height={338}
                                           className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
-                                          data-ai-hint={video.thumbnail.imageHint}
                                         />
                                     </div>
+                                ) : (
+                                  <div className="aspect-video bg-muted flex items-center justify-center">
+                                    <Play className="h-12 w-12 text-muted-foreground" />
+                                  </div>
                                 )}
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent flex items-center justify-center">
                                     <div className="bg-white/90 rounded-full h-16 w-16 flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 backdrop-blur-sm">
                                         <Play className="h-8 w-8 text-primary fill-primary ml-1" />
                                     </div>
                                 </div>
-                                <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1">
-                                    <Clock className="h-3 w-3" />
-                                    <span>{video.duration}</span>
-                                </div>
                             </CardHeader>
                             <CardContent className="p-4 flex-grow flex flex-col bg-card">
-                                <Badge variant="secondary" className="w-fit mb-3">{video.category}</Badge>
+                                <Badge variant="secondary" className="w-fit mb-3">{video.subjectName}</Badge>
                                 <CardTitle className="text-lg font-headline leading-tight flex-grow">{video.title}</CardTitle>
-                                <p className="text-muted-foreground text-sm mt-1">{video.description}</p>
                             </CardContent>
                         </Card>
                     ))}
@@ -156,8 +151,7 @@ export default function VideosPage() {
                     <Play className="mx-auto h-12 w-12 text-muted-foreground" />
                     <h2 className="mt-4 text-xl font-semibold">No Videos Found</h2>
                     <p className="mt-2 text-muted-foreground">
-                        {searchTerm ? `Your search for "${searchTerm}" ` : 'There are no videos '} 
-                        in the "{category}" category.
+                        {searchTerm ? `Your search for "${searchTerm}" did not return any videos.` : 'There are no videos available at the moment.'} 
                     </p>
                 </div>
             )}
