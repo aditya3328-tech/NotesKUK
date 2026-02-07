@@ -14,34 +14,53 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const features = [
   {
-    title: 'Study Materials',
+    title: 'Materials',
     description: 'Access a vast library of PDFs and resources.',
     icon: BookOpen,
     href: '/materials',
     image: PlaceHolderImages.find((img) => img.id === 'materials-card'),
   },
   {
-    title: 'Structured Notes',
+    title: 'Notes',
     description: 'Semester-wise notes for all your subjects.',
     icon: FileText,
     href: '/notes',
     image: PlaceHolderImages.find((img) => img.id === 'notes-card'),
   },
   {
-    title: 'Video Lectures',
+    title: 'Videos',
     description: 'Curated video content to supplement your learning.',
     icon: PlayCircle,
     href: '/videos',
     image: PlaceHolderImages.find((img) => img.id === 'videos-card'),
   },
   {
-    title: 'Quizzes & Tests',
+    title: 'Tests',
     description: 'Test your knowledge and prepare for exams.',
     icon: ClipboardList,
     href: '/tests',
     image: PlaceHolderImages.find((img) => img.id === 'tests-card'),
   },
 ];
+
+const stats = [
+  {
+    title: 'Total notes',
+    value: '150+',
+    icon: FileText,
+  },
+  {
+    title: 'Total videos',
+    value: '50+',
+    icon: PlayCircle,
+  },
+  {
+    title: 'Total tests',
+    value: '20+',
+    icon: ClipboardList,
+  },
+];
+
 
 export default function Home() {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-background');
@@ -129,6 +148,33 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <section id="stats" className="py-20 bg-background">
+          <div className="container mx-auto px-4">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-headline font-bold">
+                Our Platform at a Glance
+              </h2>
+              <p className="mt-2 text-muted-foreground max-w-2xl mx-auto">
+                We are constantly growing to provide you with more resources.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              {stats.map((stat) => (
+                <Card key={stat.title} className="text-center">
+                  <CardHeader>
+                    <stat.icon className="h-12 w-12 mx-auto text-primary" />
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-4xl font-bold">{stat.value}</p>
+                    <p className="text-muted-foreground mt-2">{stat.title}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </section>
+
       </main>
 
       <footer className="py-6 bg-background border-t">
