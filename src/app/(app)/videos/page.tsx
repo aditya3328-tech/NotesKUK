@@ -10,8 +10,6 @@ import { Search, Play, Clock } from 'lucide-react';
 import { VideoPlayerDialog } from '@/components/video-player-dialog';
 import { useAuth } from '@/hooks/use-auth';
 import { LoginDialog } from '@/components/auth/login-dialog';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const getYouTubeId = (url: string): string | null => {
@@ -25,37 +23,68 @@ type Video = {
   id: string;
   title: string;
   youtubeUrl: string;
-  subjectId: string;
   youtubeId?: string | null;
   thumbnailUrl?: string;
   subjectName?: string;
+  duration: string;
 };
+
+const videosData: Omit<Video, 'youtubeId' | 'thumbnailUrl'>[] = [
+  {
+    id: '1',
+    title: 'Functions in C++ in 1 Shot',
+    youtubeUrl: 'https://www.youtube.com/watch?v=mlIUKyZIUUU',
+    subjectName: 'CSE',
+    duration: '1:30:00'
+  },
+  {
+    id: '2',
+    title: 'Introduction to DBMS',
+    youtubeUrl: 'https://www.youtube.com/watch?v=T1fkvT1uPj8',
+    subjectName: 'CSE',
+    duration: '25:10'
+  },
+  {
+    id: '3',
+    title: 'L-1 | Introduction to Operating System',
+    youtubeUrl: 'https://www.youtube.com/watch?v=UmnCZ7-9yDY',
+    subjectName: 'CSE',
+    duration: '45:55'
+  },
+  {
+    id: '4',
+    title: 'What is SOFTWARE ENGINEERING?',
+    youtubeUrl: 'https://www.youtube.com/watch?v=xw_OuOhjauw',
+    subjectName: 'CSE',
+    duration: '15:20'
+  },
+  {
+    id: '5',
+    title: 'Introduction to Object Oriented Programming',
+    youtubeUrl: 'https://www.youtube.com/watch?v=9kuynHcM3UA',
+    subjectName: 'CSE',
+    duration: '35:45'
+  }
+];
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const { user, loading: authLoading } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const firestore = useFirestore();
 
-  const { data: videos, isLoading: videosLoading } = useCollection<Video>(useMemoFirebase(() => firestore ? collection(firestore, 'videos') : null, [firestore]));
-  const { data: subjects, isLoading: subjectsLoading } = useCollection(useMemoFirebase(() => firestore ? collection(firestore, 'subjects') : null, [firestore]));
+  const isLoading = authLoading;
 
-  const isLoading = authLoading || videosLoading || subjectsLoading;
-
-  const processedVideos = useMemo(() => {
-    if (!videos || !subjects) return [];
-    return videos.map(video => {
+  const processedVideos = useMemo((): Video[] => {
+    return videosData.map(video => {
       const youtubeId = getYouTubeId(video.youtubeUrl);
-      const subject = subjects.find(s => s.id === video.subjectId);
       return {
         ...video,
         youtubeId,
         thumbnailUrl: youtubeId ? `https://img.youtube.com/vi/${youtubeId}/hqdefault.jpg` : undefined,
-        subjectName: subject?.name || 'General',
       };
     });
-  }, [videos, subjects]);
+  }, []);
 
   const filteredVideos = processedVideos.filter(video => {
     return video.title.toLowerCase().includes(searchTerm.toLowerCase());
@@ -140,7 +169,13 @@ export default function VideosPage() {
                                 </div>
                             </CardHeader>
                             <CardContent className="p-4 flex-grow flex flex-col bg-card">
-                                <Badge variant="secondary" className="w-fit mb-3">{video.subjectName}</Badge>
+                                <div className="flex justify-between items-center mb-3">
+                                    <Badge variant="secondary" className="w-fit">{video.subjectName}</Badge>
+                                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <Clock className="h-3 w-3" />
+                                        <span>{video.duration}</span>
+                                    </div>
+                                </div>
                                 <CardTitle className="text-lg font-headline leading-tight flex-grow">{video.title}</CardTitle>
                             </CardContent>
                         </Card>

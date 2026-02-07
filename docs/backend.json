@@ -120,6 +120,10 @@
           "type": "string",
           "description": "URL of the YouTube video.",
           "format": "uri"
+        },
+        "duration": {
+          "type": "string",
+          "description": "Duration of the video (e.g., '10:30')."
         }
       },
       "required": [
@@ -127,7 +131,8 @@
         "title",
         "semesterId",
         "subjectId",
-        "youtubeUrl"
+        "youtubeUrl",
+        "duration"
       ]
     },
     "Test": {
