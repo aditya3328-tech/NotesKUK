@@ -64,6 +64,20 @@ const videosData: Omit<Video, 'youtubeId' | 'thumbnailUrl'>[] = [
     youtubeUrl: 'https://www.youtube.com/watch?v=9kuynHcM3UA',
     subjectName: 'CSE',
     duration: '35:45'
+  },
+  {
+    id: '6',
+    title: 'DAA One Shot Video',
+    youtubeUrl: 'https://www.youtube.com/watch?v=z6DY_YSdyww',
+    subjectName: 'CSE',
+    duration: '5:30:00'
+  },
+  {
+    id: '7',
+    title: 'Complete C Programming',
+    youtubeUrl: 'https://www.youtube.com/watch?v=irqbmMNs2Bo',
+    subjectName: 'CSE',
+    duration: '10:00:00'
   }
 ];
 
