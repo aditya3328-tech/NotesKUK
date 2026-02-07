@@ -10,6 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Search, Play, Clock } from 'lucide-react';
 import { VideoPlayerDialog } from '@/components/video-player-dialog';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth } from '@/hooks/use-auth';
+import { LoginDialog } from '@/components/auth/login-dialog';
 
 const videos = [
   {
@@ -56,6 +58,8 @@ export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [category, setCategory] = useState('All');
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const { user } = useAuth();
+  const [showLoginDialog, setShowLoginDialog] = useState(false);
 
   const categories = ['All', 'CSE', 'Mechanical', 'Maths', 'Physics'];
 
@@ -68,8 +72,17 @@ export default function VideosPage() {
     return { ...v, thumbnail };
   });
 
+  const handlePlayVideo = (video: Video) => {
+    if (user) {
+      setSelectedVideo(video);
+    } else {
+      setShowLoginDialog(true);
+    }
+  };
+
   return (
     <>
+      <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
       {selectedVideo && (
         <VideoPlayerDialog
           open={!!selectedVideo}
@@ -106,7 +119,7 @@ export default function VideosPage() {
             {filteredVideos.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredVideos.map(video => (
-                        <Card key={video.id} className="flex flex-col overflow-hidden rounded-lg border-2 border-transparent transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl hover:border-primary hover:-translate-y-2 group cursor-pointer" onClick={() => setSelectedVideo(video)}>
+                        <Card key={video.id} className="flex flex-col overflow-hidden rounded-lg border-2 border-transparent transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl hover:border-primary hover:-translate-y-2 group cursor-pointer" onClick={() => handlePlayVideo(video)}>
                             <CardHeader className="p-0 relative">
                                 {video.thumbnail && (
                                     <div className="aspect-video overflow-hidden">
