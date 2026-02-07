@@ -7,10 +7,13 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 
 const navLinks = [
-  { href: '/#features', label: 'Features' },
-  { href: '/materials', label: 'Materials' },
+  { href: '/', label: 'Home' },
+  { href: '/materials', label: 'Material' },
   { href: '/notes', label: 'Notes' },
-  { href: '/about', label: 'About' },
+  { href: '/videos', label: 'Videos' },
+  { href: '/tests', label: 'Test' },
+  { href: '/settings', label: 'Profile' },
+  { href: '/dashboard', label: 'Dashboard' },
 ];
 
 export function Header() {

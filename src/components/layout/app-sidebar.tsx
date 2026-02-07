@@ -3,12 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  Home,
   LayoutDashboard,
   BookOpen,
   FileText,
   PlayCircle,
   ClipboardList,
-  Sparkles,
+  User,
   PanelLeft,
   Settings,
   LogOut,
@@ -24,12 +25,13 @@ import { useAuth } from '@/hooks/use-auth';
 
 
 const navItems = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/materials', label: 'Materials', icon: BookOpen },
+  { href: '/', label: 'Home', icon: Home },
+  { href: '/materials', label: 'Material', icon: BookOpen },
   { href: '/notes', label: 'Notes', icon: FileText },
   { href: '/videos', label: 'Videos', icon: PlayCircle },
-  { href: '/tests', label: 'Tests', icon: ClipboardList },
-  { href: '/ai-planner', label: 'AI Planner', icon: Sparkles },
+  { href: '/tests', label: 'Test', icon: ClipboardList },
+  { href: '/settings', label: 'Profile', icon: User },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
 ];
 
 export function AppSidebar() {
@@ -46,7 +48,7 @@ export function AppSidebar() {
           <Button
             key={item.label}
             asChild
-            variant={pathname.startsWith(item.href) ? 'secondary' : 'ghost'}
+            variant={item.href === '/' ? (pathname === item.href ? 'secondary' : 'ghost') : (pathname.startsWith(item.href) ? 'secondary' : 'ghost')}
             className="w-full justify-start"
           >
             <Link href={item.href}>
