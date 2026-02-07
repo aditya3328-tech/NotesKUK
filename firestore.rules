@@ -1,55 +1,234 @@
+/**
+ * Core Philosophy: This ruleset establishes a two-tiered access model for the StudyLoops Admin CMS.
+ * All academic content (semesters, subjects, notes, videos, tests) is public and read-only for
+ * any user, including unauthenticated visitors (students). Write access to this content is strictly
+ * limited to users designated as 'admins'. User profiles are owner-managed, with admins retaining
+ * full override capabilities for moderation.
+ *
+ * Data Structure: The data is organized into flat, top-level collections for each entity type
+ * (`semesters`, `subjects`, `notes`, `videos`, `tests`, `users`). This de-normalized structure
+ * simplifies rule logic and queries. A dedicated `/roles_admin` collection is used to manage
+*  admin privileges efficiently.
+ *
+ * Key Security Decisions:
+ * - Admin Role Management: A user is considered an admin if a document with their UID exists
+ *   in the `/roles_admin` collection. This `exists()` check is highly performant and secure,
+ *   avoiding slower `get()` calls to user profile documents.
+ * - Public Content, Gated Writes: All educational content is publicly readable to support the
+ *   student-facing application. All create, update, and delete operations are restricted to admins.
+ * - User Data Privacy: Users can create and manage their own profiles. User listing is disabled
+ *   for non-admins to prevent user enumeration. Admins can view and modify any user profile for
+ *   moderation purposes (e.g., blocking users, promoting admins).
+ * - User Self-Promotion Prevention: Rules explicitly prevent a user from assigning themselves
+ *   the 'admin' role or modifying their 'blocked' status when creating or updating their own profile.
+ *
+ * Denormalization for Authorization: The `/roles_admin/{userId}` collection is the primary example
+ * of denormalization. Instead of storing a `role` field on a user document and using a costly `get()`
+ * call to check it, we denormalize the admin status into a separate collection. This allows for a
+ * fast, simple, and secure `exists()` check from any other rule in the system.
+ *
+ * Structural Segregation: Each core data type (Semesters, Subjects, etc.) is in its own
+ * top-level collection. This separation ensures that security rules are simple and scoped
+ * directly to the data they protect, without complex overlapping permissions.
+ */
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isAdmin() {
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
 
-    function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
-    }
-
+    /**
+     * Checks if the user is authenticated.
+     */
     function isSignedIn() {
       return request.auth != null;
     }
+
+    /**
+     * Checks if the user has admin privileges.
+     * This is the core of the security model. An admin is defined by the existence
+     * of a document in the /roles_admin collection with their UID.
+     */
+    function isAdmin() {
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /**
+     * Checks if the authenticated user's UID matches the provided userId.
+     * Used to verify resource ownership.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Checks if the document being operated on already exists.
+     * CRITICAL for all update and delete operations to prevent unintended side effects.
+     */
+    function isExistingDoc() {
+      return resource != null;
+    }
+
+    /**
+     * Validates that a user creating their own profile document sets safe, non-privileged defaults.
+     * Prevents self-promotion to admin or creating a pre-blocked account.
+     * Also ensures the document ID matches the user's UID.
+     */
+    function isCreatingOwnValidProfile(userId) {
+      let data = request.resource.data;
+      return isOwner(userId)
+        && data.id == userId
+        && data.role == 'student'
+        && data.blocked == false;
+    }
     
-    match /users/{userId} {
-      allow read: if isSignedIn();
-      allow create: if request.auth.uid == userId;
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
+    /**
+     * Validates that a user updating their own profile does not change immutable
+     * or privileged fields like role, blocked status, or their unique ID.
+     */
+    function isUpdatingOwnSafeFields() {
+      let incoming = request.resource.data;
+      let existing = resource.data;
+      return incoming.id == existing.id
+        && incoming.role == existing.role
+        && incoming.blocked == existing.blocked;
     }
 
+    // -------------------------------------------------------------------------
+    // Content Collections (Public Read, Admin Write)
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Allows public read access for all users (students) and restricts all
+     *              write operations to administrators.
+     * @path        /semesters/{semesterId}
+     * @allow       (get) Any user, signed in or not, can read a semester.
+     * @allow       (create) An authenticated admin can create a new semester document.
+     * @deny        (create) A regular signed-in user cannot create a semester.
+     * @principle   Public read access for content, with centralized admin control for writes.
+     */
     match /semesters/{semesterId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && isExistingDoc();
     }
 
+    /**
+     * @description Allows public read access for all users (students) and restricts all
+     *              write operations to administrators.
+     * @path        /subjects/{subjectId}
+     * @allow       (list) Any user, signed in or not, can list all subjects.
+     * @allow       (update) An authenticated admin can update an existing subject document.
+     * @deny        (delete) A regular signed-in user cannot delete a subject.
+     * @principle   Public read access for content, with centralized admin control for writes.
+     */
     match /subjects/{subjectId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && isExistingDoc();
     }
 
+    /**
+     * @description Allows public read access for all users (students) and restricts all
+     *              write operations to administrators.
+     * @path        /notes/{noteId}
+     * @allow       (get) Any user, signed in or not, can read a note document.
+     * @allow       (create) An authenticated admin can create a new note document.
+     * @deny        (update) A non-admin user cannot update a note document.
+     * @principle   Public read access for content, with centralized admin control for writes.
+     */
     match /notes/{noteId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && isExistingDoc();
     }
 
+    /**
+     * @description Allows public read access for all users (students) and restricts all
+     *              write operations to administrators.
+     * @path        /videos/{videoId}
+     * @allow       (list) Any user can list all video documents.
+     * @allow       (create) An authenticated admin can create a new video document.
+     * @deny        (delete) A non-admin user cannot delete a video.
+     * @principle   Public read access for content, with centralized admin control for writes.
+     */
     match /videos/{videoId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && isExistingDoc();
     }
 
+    /**
+     * @description Allows public read access for all users (students) and restricts all
+     *              write operations on tests and their questions to administrators.
+     * @path        /tests/{testId}
+     * @allow       (get) Any user can read a test document.
+     * @allow       (create) An authenticated admin can create a new test.
+     * @deny        (update) A regular user cannot update a test.
+     * @principle   Public read access for content, with centralized admin control for writes.
+     */
     match /tests/{testId} {
-      allow read: if true;
-      allow write: if isAdmin();
+      allow get, list: if true;
+      allow create: if isAdmin();
+      allow update, delete: if isAdmin() && isExistingDoc();
+
+      /**
+       * @description Rules for the questions subcollection inherit the same model: public
+       *              read for students, write access only for admins.
+       * @path        /tests/{testId}/questions/{questionId}
+       * @allow       (list) Any user can list the questions for a given test.
+       * @allow       (create) An authenticated admin can add a question to a test.
+       * @deny        (delete) A regular user cannot delete a question from a test.
+       * @principle   Subcollection rules maintain the security posture of the parent collection.
+       */
+      match /questions/{questionId} {
+        allow get, list: if true;
+        allow create: if isAdmin();
+        allow update, delete: if isAdmin() && isExistingDoc();
+      }
     }
 
-    match /tests/{testId}/questions/{questionId} {
-      allow read: if true;
-      allow write: if isAdmin();
+    // -------------------------------------------------------------------------
+    // User and Role Management Collections
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Secures user profile data. Users can create and update their own profiles,
+     *              but cannot change their role or blocked status. Admins have full access to
+     *              read and write any user's data for moderation.
+     * @path        /users/{userId}
+     * @allow       (create) A new user (auth.uid == userId) can create their own profile document.
+     * @allow       (get) A user can get their own profile, and an admin can get any profile.
+     * @allow       (update) An admin can update any user's profile (e.g., to block them).
+     * @deny        (list) A non-admin user cannot list all users in the system.
+     * @deny        (update) A user tries to change their own `role` to 'admin'.
+     * @principle   Enforces document ownership combined with an admin override for moderation.
+     */
+    match /users/{userId} {
+      allow create: if isCreatingOwnValidProfile(userId);
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow update: if (isOwner(userId) && isExistingDoc() && isUpdatingOwnSafeFields()) || (isAdmin() && isExistingDoc());
+      allow delete: if isAdmin() && isExistingDoc();
+    }
+
+    /**
+     * @description Manages the list of administrators. Only existing admins can add or remove
+     *              other admins. This collection is the source of truth for the `isAdmin()` function.
+     * @path        /roles_admin/{userId}
+     * @allow       (create) An admin can create a document to grant another user admin rights.
+     * @allow       (list) An admin can view the list of all other admins.
+     * @deny        (create) A non-admin user cannot create a document to make themselves an admin.
+     * @deny        (get) A non-admin user cannot check if another user is an admin.
+     * @principle   Centralized and secure management of privileged roles.
+     */
+    match /roles_admin/{userId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin();
+      allow update: if false; // This collection is existence-based; updates are not needed.
+      allow delete: if isAdmin() && isExistingDoc();
     }
   }
 }
