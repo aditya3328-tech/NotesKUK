@@ -3,11 +3,11 @@
 import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from '@/components/ui/accordion';
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Book, FileText } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
@@ -61,15 +61,19 @@ const semesterNotes = [
       { id: 's3-math3', title: 'Mathematics-III', noteUrl: '#' },
     ],
   },
-    {
+  {
     semester: 4,
     subjects: [
-        { id: 's4-os', title: 'Operating Systems', noteUrl: '#' },
-        { id: 's4-dbms', title: 'Database Management Systems', noteUrl: '#' },
-        { id: 's4-coa', title: 'Computer Organization & Architecture', noteUrl: '#' },
-        { id: 's4-se', title: 'Software Engineering', noteUrl: '#' },
-    ]
-  }
+      { id: 's4-os', title: 'Operating Systems', noteUrl: '#' },
+      { id: 's4-dbms', title: 'Database Management Systems', noteUrl: '#' },
+      {
+        id: 's4-coa',
+        title: 'Computer Organization & Architecture',
+        noteUrl: '#',
+      },
+      { id: 's4-se', title: 'Software Engineering', noteUrl: '#' },
+    ],
+  },
 ];
 
 export default function NotesPage() {
@@ -92,35 +96,32 @@ export default function NotesPage() {
         description="Semester-wise notes for all your subjects."
       />
       <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
-        <div className="max-w-4xl mx-auto">
-          <Accordion type="single" collapsible className="w-full space-y-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
             {semesterNotes.map(({ semester, subjects }) => (
-              <AccordionItem
-                key={semester}
-                value={`semester-${semester}`}
-                className="border-none rounded-lg bg-card shadow-sm"
-              >
-                <AccordionTrigger className="px-6 py-4 hover:no-underline">
-                  <div className="flex items-center gap-4">
+              <Card key={semester} className="flex flex-col">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-4">
                     <Book className="h-6 w-6 text-primary" />
                     <span className="text-xl font-bold font-headline">
                       Semester {semester}
                     </span>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent className="px-6 pb-4">
-                  <div className="space-y-2">
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex-grow flex flex-col">
+                  <div className="space-y-2 flex-grow">
                     {subjects.map((subject) => (
                       <div
                         key={subject.id}
                         className="flex items-center justify-between p-3 rounded-md hover:bg-muted/50"
                       >
-                        <div className="flex items-center gap-3">
-                          <FileText className="h-5 w-5 text-muted-foreground" />
-                          <span className="font-medium">{subject.title}</span>
+                        <div className="flex items-center gap-3 overflow-hidden">
+                          <FileText className="h-5 w-5 text-muted-foreground flex-shrink-0" />
+                          <span className="font-medium text-sm truncate" title={subject.title}>{subject.title}</span>
                         </div>
                         <Button
                           size="sm"
+                          variant="ghost"
                           onClick={() => handleOpenNote(subject.noteUrl)}
                         >
                           Open
@@ -128,10 +129,10 @@ export default function NotesPage() {
                       </div>
                     ))}
                   </div>
-                </AccordionContent>
-              </AccordionItem>
+                </CardContent>
+              </Card>
             ))}
-          </Accordion>
+          </div>
         </div>
       </div>
     </>
