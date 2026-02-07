@@ -10,8 +10,8 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
-import { useFirebase } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { useFirebase, setDocumentNonBlocking } from '@/firebase';
+import { doc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Github } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import type { AppUser } from '@/lib/types';
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -60,7 +60,8 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
           photoURL: user.photoURL,
           role: 'student',
         };
-        await setDoc(doc(firestore, 'users', user.uid), userProfile);
+        const userDocRef = doc(firestore, 'users', user.uid);
+        setDocumentNonBlocking(userDocRef, userProfile, {});
         toast({ title: 'Account created successfully!' });
         router.push('/dashboard');
       } else {
@@ -92,7 +93,8 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
           photoURL: user.photoURL,
           role: 'student',
         };
-      await setDoc(doc(firestore, 'users', user.uid), userProfile, { merge: true });
+      const userDocRef = doc(firestore, 'users', user.uid);
+      setDocumentNonBlocking(userDocRef, userProfile, { merge: true });
       toast({ title: 'Signed in with Google!' });
       router.push('/dashboard');
     } catch (error: any) {
