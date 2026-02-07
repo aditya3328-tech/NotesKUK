@@ -9,6 +9,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useRouter } from 'next/navigation';
 import { Button } from '../ui/button';
+import { LockKeyhole } from 'lucide-react';
 
 interface LoginDialogProps {
   open: boolean;
@@ -25,17 +26,24 @@ export function LoginDialog({ open, onOpenChange }: LoginDialogProps) {
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Authentication Required</AlertDialogTitle>
-          <AlertDialogDescription>
-            You need to be logged in to access this feature. Please create an account or log in to continue.
-          </AlertDialogDescription>
+      <AlertDialogContent className="text-center p-8">
+        <AlertDialogHeader className="flex flex-col items-center gap-4">
+            <div className="rounded-full bg-primary/10 p-4 text-primary">
+                <LockKeyhole className="h-10 w-10" />
+            </div>
+            <AlertDialogTitle className="text-2xl font-headline">Unlock Full Access</AlertDialogTitle>
+            <AlertDialogDescription className="text-base">
+                To continue, please log in or create an account. Join our community and unlock all features!
+            </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={() => handleAction('/signup')}>Sign Up</Button>
-          <Button onClick={() => handleAction('/login')}>Login</Button>
+        <AlertDialogFooter className="flex-col gap-3 w-full !justify-center pt-4">
+          <Button onClick={() => handleAction('/login')} size="lg" className="w-full font-semibold">
+              Login to Your Account
+          </Button>
+          <Button onClick={() => handleAction('/signup')} size="lg" variant="outline" className="w-full font-semibold">
+              Create a New Account
+          </Button>
+           <Button variant="ghost" onClick={() => onOpenChange(false)} className="mt-2">Maybe Later</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
