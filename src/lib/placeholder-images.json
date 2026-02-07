@@ -71,6 +71,30 @@
       "description": "Thumbnail for science material",
       "imageUrl": "https://images.unsplash.com/photo-1761095596584-34731de3e568?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2NpZW5jZSUyMGNoZW1pc3RyeXxlbnwwfHx8fDE3NzA0Njg4Nzd8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "science chemistry"
+    },
+    {
+      "id": "video-thumb-math",
+      "description": "Thumbnail for math video",
+      "imageUrl": "https://images.unsplash.com/photo-1509228468518-180dd4864904?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtYXRoJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzcxMjM4ODg3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "math abstract"
+    },
+    {
+      "id": "video-thumb-cse",
+      "description": "Thumbnail for CSE video",
+      "imageUrl": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxjb21wdXRlciUyMHNjaWVuY2V8ZW58MHx8fHwxNzcxMjM4OTE4fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "computer science"
+    },
+    {
+      "id": "video-thumb-physics",
+      "description": "Thumbnail for physics video",
+      "imageUrl": "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxwaHlzaWNzJTIwYWJzdHJhY3R8ZW58MHx8fHwxNzcxMjM4OTQyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "physics abstract"
+    },
+    {
+      "id": "video-thumb-mech",
+      "description": "Thumbnail for mechanical engineering video",
+      "imageUrl": "https://images.unsplash.com/photo-1557810018-b27e68444983?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxtZWNoYW5pY2FsJTIwZW5naW5lZXJpbmd8ZW58MHx8fHwxNzcxMjM4OTY3fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mechanical engineering"
     }
   ]
 }
