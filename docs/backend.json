@@ -1,183 +1,140 @@
 {
   "entities": {
     "User": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "User",
       "type": "object",
       "description": "Represents a user within the StudyLoops platform.",
       "properties": {
-        "id": {
+        "uid": {
           "type": "string",
-          "description": "Unique identifier for the user entity."
+          "description": "Unique identifier for the user, matching Firebase Auth UID."
         },
         "email": {
           "type": "string",
           "description": "User's email address.",
           "format": "email"
         },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name."
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "URL of the user's profile picture."
+        },
         "role": {
           "type": "string",
-          "description": "User's role (student or admin)."
-        },
-        "name": {
-          "type": "string",
-          "description": "User's full name."
-        },
-        "blocked": {
-          "type": "boolean",
-          "description": "Indicates whether the user is blocked or not."
+          "description": "User's role (student or admin).",
+          "enum": ["student", "admin"]
         }
       },
-      "required": [
-        "id",
-        "email",
-        "role",
-        "name"
-      ]
+      "required": ["uid", "email", "role"]
     },
     "Semester": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Semester",
       "type": "object",
-      "description": "Represents a semester in the academic program.",
+      "description": "Represents an academic semester.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the semester entity."
-        },
         "name": {
           "type": "string",
           "description": "Name of the semester (e.g., 'Semester 1')."
         }
       },
-      "required": [
-        "id",
-        "name"
-      ]
+      "required": ["name"]
     },
     "Subject": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Subject",
       "type": "object",
       "description": "Represents a subject within a semester.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the subject entity."
-        },
-        "semesterId": {
-          "type": "string",
-          "description": "Reference to Semester. (Relationship: Semester 1:N Subject)"
-        },
         "name": {
           "type": "string",
           "description": "Name of the subject (e.g., 'Data Structures')."
-        }
-      },
-      "required": [
-        "id",
-        "semesterId",
-        "name"
-      ]
-    },
-    "Note": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Note",
-      "type": "object",
-      "description": "Represents notes and related resources for a subject.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the note entity."
         },
         "semesterId": {
           "type": "string",
-          "description": "Reference to Semester. (Relationship: Semester 1:N Note)"
+          "description": "ID of the semester this subject belongs to."
+        }
+      },
+      "required": ["name", "semesterId"]
+    },
+    "Note": {
+      "title": "Note",
+      "type": "object",
+      "description": "Represents a collection of study materials for a subject.",
+      "properties": {
+        "semesterId": {
+          "type": "string",
+          "description": "ID of the semester."
         },
         "subjectId": {
           "type": "string",
-          "description": "Reference to Subject. (Relationship: Subject 1:N Note)"
+          "description": "ID of the subject."
         },
         "notesUrl": {
           "type": "string",
-          "description": "URL to the notes document (Google Drive link)."
+          "description": "Google Drive link to the notes.",
+          "format": "uri"
         },
         "pyqUrl": {
           "type": "string",
-          "description": "URL to the past year question paper (PYQ) (Google Drive link)."
+          "description": "Google Drive link to Past Year Questions.",
+          "format": "uri"
         },
         "syllabusUrl": {
           "type": "string",
-          "description": "URL to the syllabus document (Google Drive link)."
+          "description": "Google Drive link to the syllabus.",
+          "format": "uri"
         },
         "practicalUrl": {
           "type": "string",
-          "description": "URL to the practical exercises document (Google Drive link)."
+          "description": "Google Drive link to practical materials.",
+          "format": "uri"
         }
       },
-      "required": [
-        "id",
-        "semesterId",
-        "subjectId",
-        "notesUrl"
-      ]
+      "required": ["semesterId", "subjectId"]
     },
     "Video": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Video",
       "type": "object",
       "description": "Represents a video lecture.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the video entity."
-        },
-        "semesterId": {
-          "type": "string",
-          "description": "Reference to Semester. (Relationship: Semester 1:N Video)"
-        },
-        "subjectId": {
-          "type": "string",
-          "description": "Reference to Subject. (Relationship: Subject 1:N Video)"
-        },
         "title": {
           "type": "string",
           "description": "Title of the video."
         },
+        "semesterId": {
+          "type": "string",
+          "description": "ID of the semester."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "ID of the subject."
+        },
         "youtubeUrl": {
           "type": "string",
-          "description": "URL of the video on YouTube."
+          "description": "URL of the YouTube video.",
+          "format": "uri"
         },
         "duration": {
           "type": "string",
-          "description": "Duration of the video."
+          "description": "Duration of the video (e.g., '15:23')."
         }
       },
-      "required": [
-        "id",
-        "semesterId",
-        "subjectId",
-        "title",
-        "youtubeUrl"
-      ]
+      "required": ["title", "semesterId", "subjectId", "youtubeUrl"]
     },
     "Test": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Test",
       "type": "object",
       "description": "Represents a quiz or test.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the test entity."
-        },
         "subjectId": {
           "type": "string",
-          "description": "Reference to Subject. (Relationship: Subject 1:N Test)"
+          "description": "ID of the subject."
         },
         "difficulty": {
           "type": "string",
-          "description": "Difficulty level of the test."
+          "enum": ["Beginner", "Medium", "Advanced"]
         },
         "duration": {
           "type": "number",
@@ -188,202 +145,68 @@
           "description": "Passing percentage for the test."
         }
       },
-      "required": [
-        "id",
-        "subjectId",
-        "difficulty",
-        "duration",
-        "passPercentage"
-      ]
+      "required": ["subjectId", "difficulty", "duration", "passPercentage"]
     },
     "Question": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Question",
       "type": "object",
-      "description": "Represents a question in a test.",
+      "description": "Represents a single question in a test.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the question entity."
-        },
         "testId": {
           "type": "string",
-          "description": "Reference to Test. (Relationship: Test 1:N Question)"
+          "description": "ID of the test this question belongs to."
         },
         "questionText": {
           "type": "string",
-          "description": "Text of the question."
+          "description": "The text of the question."
         },
-        "option1": {
-          "type": "string",
-          "description": "Option 1 for the question."
-        },
-        "option2": {
-          "type": "string",
-          "description": "Option 2 for the question."
-        },
-        "option3": {
-          "type": "string",
-          "description": "Option 3 for the question."
-        },
-        "option4": {
-          "type": "string",
-          "description": "Option 4 for the question."
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 4,
+          "maxItems": 4
         },
         "correctAnswer": {
           "type": "string",
-          "description": "The correct answer of the question. Should match one of the options."
+          "description": "The correct answer from the options."
         }
       },
-      "required": [
-        "id",
-        "testId",
-        "questionText",
-        "option1",
-        "option2",
-        "option3",
-        "option4",
-        "correctAnswer"
-      ]
+      "required": ["testId", "questionText", "options", "correctAnswer"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "google.com"]
   },
   "firestore": {
-    "structure": [
-      {
-        "path": "/users/{userId}",
-        "definition": {
-          "entityName": "User",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Stores user information including role (student or admin).",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/roles_admin/{userId}",
-        "definition": {
-          "entityName": "RoleAdmin",
-          "schema": {
-            "$ref": "#/backend/entities/User"
-          },
-          "description": "Indicates if a user has admin role.  Existence of document grants admin rights.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier of the user with admin role."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/semesters/{semesterId}",
-        "definition": {
-          "entityName": "Semester",
-          "schema": {
-            "$ref": "#/backend/entities/Semester"
-          },
-          "description": "Stores semester information.",
-          "params": [
-            {
-              "name": "semesterId",
-              "description": "The unique identifier of the semester."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/subjects/{subjectId}",
-        "definition": {
-          "entityName": "Subject",
-          "schema": {
-            "$ref": "#/backend/entities/Subject"
-          },
-          "description": "Stores subject information, including the semester it belongs to.",
-          "params": [
-            {
-              "name": "subjectId",
-              "description": "The unique identifier of the subject."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/notes/{noteId}",
-        "definition": {
-          "entityName": "Note",
-          "schema": {
-            "$ref": "#/backend/entities/Note"
-          },
-          "description": "Stores links to notes and related resources for a subject.",
-          "params": [
-            {
-              "name": "noteId",
-              "description": "The unique identifier of the note."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/videos/{videoId}",
-        "definition": {
-          "entityName": "Video",
-          "schema": {
-            "$ref": "#/backend/entities/Video"
-          },
-          "description": "Stores video lecture information.",
-          "params": [
-            {
-              "name": "videoId",
-              "description": "The unique identifier of the video."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/tests/{testId}",
-        "definition": {
-          "entityName": "Test",
-          "schema": {
-            "$ref": "#/backend/entities/Test"
-          },
-          "description": "Stores test/quiz metadata.",
-          "params": [
-            {
-              "name": "testId",
-              "description": "The unique identifier of the test."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/questions/{questionId}",
-        "definition": {
-          "entityName": "Question",
-          "schema": {
-            "$ref": "#/backend/entities/Question"
-          },
-          "description": "Stores individual questions for a test.",
-          "params": [
-            {
-              "name": "questionId",
-              "description": "The unique identifier of the question."
-            }
-          ]
-        }
-      }
-    ],
-    "reasoning": "The Firestore structure is designed to manage study content for Kurukshetra University students, focusing on Google Drive links and admin control. It prioritizes authorization independence and supports secure list operations.\n\n**Authorization Independence:**\n\n*   The structure avoids hierarchical authorization dependencies by storing user roles in the `/roles_admin/{uid}` collection, removing the need for `get()` calls in security rules. Access is granted based on the existence of a document in this collection.  This decouples authorization from document content.\n*   Authorization for other entities (semesters, subjects, notes, videos, tests, questions) is restricted to admins, enforced via security rules checking the presence of admin role. Data access for non-admins (students) is read-only, ensuring students cannot modify or create data.\n\n**QAPs (Rules are not Filters):**\n\n*   The segregation of admin and student access simplifies list operations. Admins can perform CRUD operations, while students have read-only access. This ensures that listing operations are always secure, as the rules are not used as filters. List operations are secured by limiting write access based on role existence in /roles_admin/{uid}.  Students can read data from collections like 'semesters', 'subjects', 'notes', 'videos', 'tests', and 'questions', enabling secure listing of resources.\n\n**Other Considerations:**\n\n*   The structure adopts path-based ownership for user data where applicable (e.g., `/users/{userId}`).\n*   Naming conventions are consistent and semantic (e.g., `semesterId`, `subjectId`).\n*   The entities are clearly defined with their schemas, facilitating validation and data integrity."
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Stores user profile information, including their role."
+    },
+    "/semesters/{semesterId}": {
+      "schema": { "$ref": "#/entities/Semester" },
+      "description": "Stores academic semesters."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Stores course subjects, linked to a semester."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Stores Google Drive links for study materials."
+    },
+    "/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/Video" },
+      "description": "Stores information about video lectures."
+    },
+    "/tests/{testId}": {
+      "schema": { "$ref": "#/entities/Test" },
+      "description": "Stores metadata for quizzes and tests."
+    },
+    "/tests/{testId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Stores individual questions for a specific test."
+    }
   }
 }
