@@ -5,8 +5,9 @@ import Image from 'next/image';
 import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Search, PlayCircle, Clock } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Search, Play, Clock } from 'lucide-react';
 import { VideoPlayerDialog } from '@/components/video-player-dialog';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
@@ -14,6 +15,7 @@ const videos = [
   {
     id: 1,
     title: 'Calculus: Derivatives Explained',
+    description: 'A complete guide to understanding derivatives in calculus.',
     category: 'Maths',
     youtubeId: 'N2Y2E_G2A2E',
     duration: '15:23',
@@ -22,6 +24,7 @@ const videos = [
   {
     id: 2,
     title: 'C++: Understanding Pointers',
+    description: 'An in-depth explanation of pointers, memory, and addresses.',
     category: 'CSE',
     youtubeId: '6pmWTC0uB9Y',
     duration: '25:45',
@@ -30,6 +33,7 @@ const videos = [
   {
     id: 3,
     title: 'Physics: Newton\'s Laws of Motion',
+    description: 'Discover the three fundamental laws of motion.',
     category: 'Physics',
     youtubeId: 'kKKM8Y-u7ds',
     duration: '12:10',
@@ -38,6 +42,7 @@ const videos = [
   {
     id: 4,
     title: 'Mechanical Eng: Thermodynamics',
+    description: 'Learn the basic principles of thermodynamics and energy.',
     category: 'Mechanical',
     youtubeId: 'GTj3q3fP-FE',
     duration: '18:55',
@@ -45,7 +50,7 @@ const videos = [
   },
 ];
 
-type Video = (typeof videos)[0];
+type Video = (typeof videos)[0] & { thumbnail?: (typeof PlaceHolderImages)[0] };
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
@@ -99,9 +104,9 @@ export default function VideosPage() {
             </div>
 
             {filteredVideos.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                     {filteredVideos.map(video => (
-                        <Card key={video.id} className="flex flex-col overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 group cursor-pointer" onClick={() => setSelectedVideo(video)}>
+                        <Card key={video.id} className="flex flex-col overflow-hidden rounded-lg border-2 border-transparent transition-all duration-300 hover:shadow-primary/20 hover:shadow-2xl hover:border-primary hover:-translate-y-2 group cursor-pointer" onClick={() => setSelectedVideo(video)}>
                             <CardHeader className="p-0 relative">
                                 {video.thumbnail && (
                                     <div className="aspect-video overflow-hidden">
@@ -115,26 +120,27 @@ export default function VideosPage() {
                                         />
                                     </div>
                                 )}
-                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                    <PlayCircle className="h-16 w-16 text-white" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent flex items-center justify-center">
+                                    <div className="bg-white/90 rounded-full h-16 w-16 flex items-center justify-center shadow-lg transition-transform group-hover:scale-110 backdrop-blur-sm">
+                                        <Play className="h-8 w-8 text-primary fill-primary ml-1" />
+                                    </div>
                                 </div>
                                 <div className="absolute bottom-2 right-2 bg-black/70 text-white text-xs px-2 py-1 rounded-md flex items-center gap-1">
                                     <Clock className="h-3 w-3" />
                                     <span>{video.duration}</span>
                                 </div>
                             </CardHeader>
-                            <CardContent className="p-4 flex-grow">
-                                <CardTitle className="text-lg font-headline leading-tight">{video.title}</CardTitle>
+                            <CardContent className="p-4 flex-grow flex flex-col bg-card">
+                                <Badge variant="secondary" className="w-fit mb-3">{video.category}</Badge>
+                                <CardTitle className="text-lg font-headline leading-tight flex-grow">{video.title}</CardTitle>
+                                <p className="text-muted-foreground text-sm mt-1">{video.description}</p>
                             </CardContent>
-                            <CardFooter className="p-4 pt-0">
-                               <p className="text-accent font-semibold text-sm">{video.category}</p>
-                            </CardFooter>
                         </Card>
                     ))}
                 </div>
             ) : (
                 <div className="text-center py-16">
-                    <PlayCircle className="mx-auto h-12 w-12 text-muted-foreground" />
+                    <Play className="mx-auto h-12 w-12 text-muted-foreground" />
                     <h2 className="mt-4 text-xl font-semibold">No Videos Found</h2>
                     <p className="mt-2 text-muted-foreground">
                         {searchTerm ? `Your search for "${searchTerm}" ` : 'There are no videos '} 
