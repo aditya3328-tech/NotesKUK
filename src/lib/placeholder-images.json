@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "hero-background",
-      "description": "Abstract background for hero section",
-      "imageUrl": "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxhYnN0cmFjdCUyMHRleHR1cmV8ZW58MHx8fHwxNzcwNDY4NTQ1fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "abstract texture"
+      "description": "A person studying at a desk with a laptop in a cozy room with bookshelves.",
+      "imageUrl": "https://storage.googleapis.com/studioprod/42f9b2913e2f46c6a8581e280d0d8327/YgaoO_tKRtSpY5yq_lP1C_M.png",
+      "imageHint": "study library"
     },
     {
       "id": "materials-card",
