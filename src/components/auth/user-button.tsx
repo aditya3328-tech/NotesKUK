@@ -14,16 +14,17 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { LayoutDashboard, LogOut, Settings, User, Shield } from 'lucide-react';
 import { Skeleton } from '../ui/skeleton';
-import { auth } from '@/lib/firebase';
 import { signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 
 export function UserButton() {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, auth } = useAuth();
   const router = useRouter();
 
   const handleLogout = async () => {
-    await signOut(auth);
+    if (auth) {
+      await signOut(auth);
+    }
     router.push('/');
   };
 

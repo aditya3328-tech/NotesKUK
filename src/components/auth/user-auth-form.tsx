@@ -10,7 +10,7 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
 } from 'firebase/auth';
-import { auth, db } from '@/lib/firebase';
+import { useFirebase } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 
@@ -37,6 +37,7 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const { toast } = useToast();
   const router = useRouter();
+  const { auth, firestore } = useFirebase();
 
   const {
     register,
@@ -59,7 +60,7 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
           photoURL: user.photoURL,
           role: 'student',
         };
-        await setDoc(doc(db, 'users', user.uid), userProfile);
+        await setDoc(doc(firestore, 'users', user.uid), userProfile);
         toast({ title: 'Account created successfully!' });
         router.push('/dashboard');
       } else {
@@ -91,7 +92,7 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
           photoURL: user.photoURL,
           role: 'student',
         };
-      await setDoc(doc(db, 'users', user.uid), userProfile, { merge: true });
+      await setDoc(doc(firestore, 'users', user.uid), userProfile, { merge: true });
       toast({ title: 'Signed in with Google!' });
       router.push('/dashboard');
     } catch (error: any) {
