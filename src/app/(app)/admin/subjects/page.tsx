@@ -24,9 +24,10 @@ const formSchema = z.object({
   name: z.string().min(3, { message: 'Subject name must be at least 3 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  syllabusUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
   youtubeUrl: z.string().optional().or(z.literal('')).refine(
-    (url) => !url || !!getYouTubeId(url), { 
-      message: 'Please enter a valid YouTube URL or embed code.' 
+    (url) => !url || !!getYouTubeId(url), {
+      message: 'Please enter a valid YouTube URL or embed code.'
     }
   ),
 });
@@ -54,6 +55,7 @@ export default function SubjectsPage() {
         name: '',
         semesterId: undefined,
         notesUrl: '',
+        syllabusUrl: '',
         youtubeUrl: '',
     }
   });
@@ -64,6 +66,7 @@ export default function SubjectsPage() {
         name: selectedSubject.name, 
         semesterId: selectedSubject.semesterId,
         notesUrl: selectedSubject.notesUrl || '',
+        syllabusUrl: selectedSubject.syllabusUrl || '',
         youtubeUrl: selectedSubject.youtubeUrl || '',
        });
     } else {
@@ -71,6 +74,7 @@ export default function SubjectsPage() {
         name: '', 
         semesterId: undefined,
         notesUrl: '',
+        syllabusUrl: '',
         youtubeUrl: '',
       });
     }
@@ -220,11 +224,16 @@ export default function SubjectsPage() {
                     </div>
                      <div className="space-y-2">
                         <Label>Resource Links (Optional)</Label>
-                        <div className="grid grid-cols-1 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                              <div className="space-y-2">
                                 <Label htmlFor="notesUrl" className="text-sm font-normal text-muted-foreground">Notes URL</Label>
                                 <Input id="notesUrl" placeholder="https://..." {...register('notesUrl')} />
                                 {errors.notesUrl && <p className="text-sm text-destructive">{errors.notesUrl.message}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="syllabusUrl" className="text-sm font-normal text-muted-foreground">Syllabus URL</Label>
+                                <Input id="syllabusUrl" placeholder="https://..." {...register('syllabusUrl')} />
+                                {errors.syllabusUrl && <p className="text-sm text-destructive">{errors.syllabusUrl.message}</p>}
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="youtubeUrl" className="text-sm font-normal text-muted-foreground">YouTube URL</Label>
@@ -263,9 +272,10 @@ export default function SubjectsPage() {
                     <CardContent>
                         <ul className="text-sm text-muted-foreground list-disc pl-5 mt-2 space-y-1">
                             {subject.notesUrl && <li><a href={subject.notesUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Notes</a></li>}
+                            {subject.syllabusUrl && <li><a href={subject.syllabusUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Syllabus</a></li>}
                             {subject.youtubeUrl && <li><a href={subject.youtubeUrl} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">YouTube Video</a></li>}
                         </ul>
-                        {!(subject.notesUrl || subject.youtubeUrl) && (
+                        {!(subject.notesUrl || subject.youtubeUrl || subject.syllabusUrl) && (
                             <p className="text-sm text-muted-foreground mt-2">No links attached.</p>
                         )}
                     <div className="flex justify-end gap-2 pt-2">
@@ -292,3 +302,5 @@ export default function SubjectsPage() {
     </>
   );
 }
+
+    

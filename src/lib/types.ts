@@ -20,6 +20,7 @@ export type Subject = {
   name: string;
   semesterId: string;
   notesUrl?: string;
+  syllabusUrl?: string;
   youtubeUrl?: string;
 };
 
@@ -54,3 +55,5 @@ export type Question = {
   option4: string;
   correctAnswer: 'option1' | 'option2' | 'option3' | 'option4';
 };
+
+    
