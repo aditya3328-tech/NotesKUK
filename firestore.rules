@@ -85,9 +85,7 @@ service cloud.firestore {
         && data.username is string && data.username.size() >= 3
         && data.email == request.auth.token.email
         && data.role == 'student'
-        && data.blocked == false
-        && data.signupDate == request.time
-        && data.lastLogin == request.time;
+        && data.blocked == false;
     }
     
     /**
@@ -119,8 +117,7 @@ service cloud.firestore {
      */
     match /semesters/{semesterId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin() && isExistingDoc();
+      allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
     }
 
     /**
@@ -134,8 +131,7 @@ service cloud.firestore {
      */
     match /subjects/{subjectId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin() && isExistingDoc();
+      allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
     }
 
     /**
@@ -149,8 +145,7 @@ service cloud.firestore {
      */
     match /videos/{videoId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin() && isExistingDoc();
+      allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
     }
 
     /**
@@ -164,8 +159,7 @@ service cloud.firestore {
      */
     match /tests/{testId} {
       allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin() && isExistingDoc();
+      allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
 
       /**
        * @description Rules for the questions subcollection inherit the same model: public
@@ -178,8 +172,7 @@ service cloud.firestore {
        */
       match /questions/{questionId} {
         allow get, list: if true;
-        allow create: if isAdmin();
-        allow update, delete: if isAdmin() && isExistingDoc();
+        allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
       }
     }
 
