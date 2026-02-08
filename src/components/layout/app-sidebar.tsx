@@ -24,7 +24,6 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { UserButton } from '../auth/user-button';
 import { useAuth } from '@/hooks/use-auth';
 import { Separator } from '../ui/separator';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -138,7 +137,7 @@ export function AppSidebar() {
               </SheetContent>
             </Sheet>
           ) : (
-            <Skeleton className="h-10 w-10" />
+            <div className="h-10 w-10" />
           )
         }
         <div className="flex-1">
