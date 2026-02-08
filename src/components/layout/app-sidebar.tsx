@@ -38,7 +38,7 @@ const adminNavItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/semesters', label: 'Semesters', icon: BookOpen },
   { href: '/admin/subjects', label: 'Subjects', icon: NotebookText },
-  { href: '/admin/videos', label: 'Videos', icon: PlayCircle },
+  { href: '/admin/videos', label: 'Manage Videos', icon: PlayCircle },
   { href: '/admin/tests', label: 'Quizzes', icon: ClipboardCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
 ];
@@ -49,7 +49,7 @@ export function AppSidebar() {
 
   const isNavItemActive = (href: string) => {
     // Exact match for dashboard, partial for others
-    if (href === '/dashboard') return pathname === href;
+    if (href === '/dashboard' || href === '/admin/dashboard') return pathname === href;
     return pathname.startsWith(href) && href !== '/';
   }
 
