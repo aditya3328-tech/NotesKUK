@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -54,8 +53,8 @@ const PracticalsLogo = () => (
 
 const SolvedPyqLogo = () => (
     <div className="flex flex-col items-center justify-center h-full text-foreground">
-        <span className="text-2xl font-bold tracking-tighter">SOLVED</span>
-        <span className="text-4xl font-black tracking-wider border-b-4 border-t-4 border-current -my-1 px-2">PYQ</span>
+        <span className="text-4xl font-bold tracking-tighter">SOLVED</span>
+        <span className="text-5xl font-black tracking-wider border-b-4 border-t-4 border-current -my-1 px-2">PYQ</span>
         <span className="text-sm text-muted-foreground">by KU NOTES</span>
   </div>
 );
@@ -104,7 +103,7 @@ export default function MaterialsPage() {
       />
       <div className="flex-1 overflow-auto">
         <div className="p-4 sm:p-6 lg:p-8">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6">
                 {materialLinks.map(material => (
                     <Link key={material.title} href={material.href} className="group block">
                         <div className="relative p-0.5 bg-card rounded-xl border border-border/20 hover:border-border/60 transition-all duration-300 transform hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20">
