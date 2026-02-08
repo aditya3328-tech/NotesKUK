@@ -13,16 +13,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Video, Subject, Semester } from '@/lib/types';
-import { VideoPlayerDialog } from '@/components/video-player-dialog';
 import { Button } from '@/components/ui/button';
 import { VideoFormDialog } from '@/components/admin/video-dialog';
+import { useRouter } from 'next/navigation';
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const { user, loading: authLoading, profile } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const [showVideoForm, setShowVideoForm] = useState(false);
+  const router = useRouter();
 
   const firestore = useFirestore();
 
@@ -49,19 +49,13 @@ export default function VideosPage() {
     if (!user) {
       setShowLoginDialog(true);
     } else {
-      setSelectedVideo(video);
+      router.push(`/videos/${video.id}`);
     }
   };
 
   return (
     <>
       <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
-      <VideoPlayerDialog
-        open={!!selectedVideo}
-        onOpenChange={(open) => !open && setSelectedVideo(null)}
-        title={selectedVideo?.title || ''}
-        youtubeId={selectedVideo?.youtubeId || ''}
-      />
 
       {profile?.role === 'admin' && (
         <VideoFormDialog 
