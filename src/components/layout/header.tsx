@@ -21,11 +21,11 @@ import { usePathname } from 'next/navigation';
 
 const navLinks = [
   { href: '/', label: 'Home', icon: Home },
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/materials', label: 'Material', icon: BookOpen },
   { href: '/notes', label: 'Notes', icon: FileText },
   { href: '/videos', label: 'Videos', icon: PlayCircle },
   { href: '/tests', label: 'Test', icon: ClipboardList },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
