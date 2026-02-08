@@ -5,8 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, Target, BookHeart } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'About Us - StudyLoops',
-  description: 'Learn more about StudyLoops and our mission.',
+  title: 'About Us - KU NOTES',
+  description: 'Learn more about KU NOTES and our mission.',
 };
 
 export default function AboutPage() {
@@ -14,13 +14,13 @@ export default function AboutPage() {
     <div className="flex flex-col min-h-screen">
         <Header />
         <main className="flex-grow">
-            <PageHeader title="About StudyLoops" description="Our mission is to empower students with the best learning resources." />
+            <PageHeader title="About KU NOTES" description="Our mission is to empower students with the best learning resources." />
             <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
                 <div className="grid md:grid-cols-2 gap-12 items-center">
                     <div>
                         <h2 className="text-3xl font-bold font-headline mb-4">Who We Are</h2>
                         <p className="text-lg text-muted-foreground mb-6">
-                            StudyLoops was born from a simple idea: to make high-quality education accessible to every student at Kurukshetra University. We are a team of passionate educators, developers, and alumni dedicated to creating a comprehensive and engaging learning platform.
+                            KU NOTES was born from a simple idea: to make high-quality education accessible to every student at Kurukshetra University. We are a team of passionate educators, developers, and alumni dedicated to creating a comprehensive and engaging learning platform.
                         </p>
                         <p className="text-lg text-muted-foreground">
                             We believe that with the right tools, every student has the potential to succeed. Our platform is designed to be your one-stop-shop for everything you need on your academic journey.
@@ -74,7 +74,7 @@ export default function AboutPage() {
         </main>
          <footer className="py-6 bg-background border-t">
             <div className="container mx-auto px-4 text-center text-muted-foreground">
-                <p>&copy; {new Date().getFullYear()} StudyLoops. All rights reserved.</p>
+                <p>&copy; {new Date().getFullYear()} KU NOTES. All rights reserved.</p>
             </div>
         </footer>
     </div>

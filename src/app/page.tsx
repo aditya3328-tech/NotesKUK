@@ -86,7 +86,7 @@ export default function Home() {
           <div className="container mx-auto px-4 relative">
             <div className="max-w-3xl text-center mx-auto">
               <h1 className="text-4xl md:text-6xl font-headline font-bold text-white leading-tight">
-                Welcome to StudyLoops
+                Welcome to KU NOTES
               </h1>
               <p className="mt-4 text-lg md:text-xl text-primary-foreground/80">
                 Your one-stop destination for all study needs at Kurukshetra University.
@@ -181,7 +181,7 @@ export default function Home() {
 
       <footer className="py-6 bg-background border-t">
         <div className="container mx-auto px-4 text-center text-muted-foreground">
-          <p>&copy; {new Date().getFullYear()} StudyLoops. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} KU NOTES. All rights reserved.</p>
         </div>
       </footer>
     </div>

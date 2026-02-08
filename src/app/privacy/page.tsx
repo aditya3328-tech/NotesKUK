@@ -4,7 +4,7 @@ import { Header } from '@/components/layout/header';
 import { Card, CardContent } from '@/components/ui/card';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy - StudyLoops',
+  title: 'Privacy Policy - KU NOTES',
   description: 'Read our Privacy Policy.',
 };
 
@@ -17,7 +17,7 @@ export default function PrivacyPage() {
             <div className="container mx-auto py-12 px-4 sm:px-6 lg:px-8">
                  <Card>
                     <CardContent className="prose dark:prose-invert max-w-none pt-6">
-                        <p>Your privacy is important to us. It is StudyLoops's policy to respect your privacy regarding any information we may collect from you across our website, and other sites we own and operate.</p>
+                        <p>Your privacy is important to us. It is KU NOTES's policy to respect your privacy regarding any information we may collect from you across our website, and other sites we own and operate.</p>
                         
                         <h3>1. Information we collect</h3>
                         <p><strong>Log data:</strong> When you visit our website, our servers may automatically log the standard data provided by your web browser. It may include your computer’s Internet Protocol (IP) address, your browser type and version, the pages you visit, the time and date of your visit, the time spent on each page, and other details.</p>
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
         </main>
          <footer className="py-6 bg-background border-t">
             <div className="container mx-auto px-4 text-center text-muted-foreground">
-                <p>&copy; {new Date().getFullYear()} StudyLoops. All rights reserved.</p>
+                <p>&copy; {new Date().getFullYear()} KU NOTES. All rights reserved.</p>
             </div>
         </footer>
     </div>

@@ -6,8 +6,8 @@ import { Logo } from '@/components/logo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export const metadata: Metadata = {
-  title: 'Login - StudyLoops',
-  description: 'Login to your StudyLoops account.',
+  title: 'Login - KU NOTES',
+  description: 'Login to your KU NOTES account.',
 };
 
 export default function LoginPage() {

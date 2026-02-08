@@ -11,7 +11,7 @@ const SyllabusLogo = () => (
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
         </svg>
         <span className="mt-2 text-lg font-bold">Syllabus</span>
-        <span className="text-xs text-muted-foreground">by studyloops</span>
+        <span className="text-xs text-muted-foreground">by KU NOTES</span>
     </div>
 );
 
@@ -24,7 +24,7 @@ const NotesLogo = () => (
             </svg>
             <span className="text-3xl font-bold tracking-tighter">tes</span>
         </div>
-        <span className="text-md font-semibold">Studyloops</span>
+        <span className="text-md font-semibold">KU NOTES</span>
   </div>
 );
 
@@ -37,7 +37,7 @@ const PyqLogo = () => (
         <svg width="80" height="20" viewBox="0 0 100 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-yellow-400">
             <path d="M10 15 C 30 5, 70 5, 90 15" stroke="currentColor" strokeWidth="2" fill="none"/>
         </svg>
-        <span className="text-xs text-muted-foreground -mt-2">by studyloops</span>
+        <span className="text-xs text-muted-foreground -mt-2">by KU NOTES</span>
   </div>
 );
 
@@ -47,7 +47,7 @@ const PracticalsLogo = () => (
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v2H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 19.5zM14 8h-4v2h4V8zm-4 4h4v2h-4v-2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
     </svg>
     <span className="mt-2 text-xl font-bold">Practicals</span>
-    <span className="text-xs text-muted-foreground">by Studyloops</span>
+    <span className="text-xs text-muted-foreground">by KU NOTES</span>
   </div>
 );
 
@@ -55,7 +55,7 @@ const SolvedPyqLogo = () => (
     <div className="flex flex-col items-center justify-center h-full text-foreground">
         <span className="text-xl font-bold tracking-tighter">SOLVED</span>
         <span className="text-3xl font-black tracking-wider border-b-4 border-t-4 border-current -my-1 px-2">PYQ</span>
-        <span className="text-xs text-muted-foreground">by StudyLoops</span>
+        <span className="text-xs text-muted-foreground">by KU NOTES</span>
   </div>
 );
 

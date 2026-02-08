@@ -6,7 +6,7 @@ import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
 
 export const metadata: Metadata = {
-  title: 'StudyLoops - Your Gateway to KU Success',
+  title: 'KU NOTES - Your Gateway to KU Success',
   description:
     'A comprehensive education platform for Kurukshetra University (KU) students, offering study materials, notes, videos, and quizzes.',
   icons: {
