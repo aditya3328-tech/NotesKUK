@@ -6,23 +6,31 @@ import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Search, Play, Clock, PlusCircle } from 'lucide-react';
+import { Search, Play, Clock, PlusCircle, Edit, Trash2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { LoginDialog } from '@/components/auth/login-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy } from 'firebase/firestore';
+import { collection, query, orderBy, doc, deleteDoc } from 'firebase/firestore';
 import { Video, Subject, Semester } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { VideoFormDialog } from '@/components/admin/video-dialog';
 import { useRouter } from 'next/navigation';
+import { DeleteDialog } from '@/components/admin/delete-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const { user, loading: authLoading, profile } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [showVideoForm, setShowVideoForm] = useState(false);
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [videoToDelete, setVideoToDelete] = useState<Video | null>(null);
   const router = useRouter();
+  const { toast } = useToast();
 
   const firestore = useFirestore();
 
@@ -53,14 +61,60 @@ export default function VideosPage() {
     }
   };
 
+  const handleAddVideo = () => {
+    setSelectedVideo(null);
+    setShowVideoForm(true);
+  };
+
+  const handleEdit = (video: Video) => {
+    setSelectedVideo(video);
+    setShowVideoForm(true);
+  };
+
+  const handleDelete = (video: Video) => {
+    setVideoToDelete(video);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!firestore || !videoToDelete) return;
+    const videoDocRef = doc(firestore, 'videos', videoToDelete.id);
+    deleteDoc(videoDocRef)
+      .then(() => {
+        toast({ title: 'Success', description: 'Video deleted successfully.' });
+      })
+      .catch(() => {
+        const permissionError = new FirestorePermissionError({
+          path: videoDocRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsDeleteDialogOpen(false);
+        setVideoToDelete(null);
+      });
+  };
+
   return (
     <>
       <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
+      <DeleteDialog
+        isOpen={isDeleteDialogOpen}
+        onOpenChange={setIsDeleteDialogOpen}
+        onConfirm={confirmDelete}
+        title="Delete Video"
+        description="Are you sure you want to delete this video? This action cannot be undone."
+      />
 
       {profile?.role === 'admin' && (
         <VideoFormDialog 
           isOpen={showVideoForm}
-          onOpenChange={setShowVideoForm}
+          onOpenChange={(open) => {
+            setShowVideoForm(open);
+            if (!open) setSelectedVideo(null);
+          }}
+          video={selectedVideo}
           semesters={semesters ?? []}
           subjects={subjects ?? []}
         />
@@ -71,7 +125,7 @@ export default function VideosPage() {
         description="Curated video content to supplement your learning."
       >
         {profile?.role === 'admin' && (
-          <Button onClick={() => setShowVideoForm(true)}>
+          <Button onClick={handleAddVideo}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Add Video
           </Button>
@@ -135,6 +189,16 @@ export default function VideosPage() {
                                       <Play className="h-8 w-8 text-primary fill-primary ml-1" />
                                   </div>
                               </div>
+                               {profile?.role === 'admin' && (
+                                <div className="absolute top-2 right-2 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                  <Button variant="secondary" size="icon" onClick={(e) => { e.stopPropagation(); handleEdit(video); }}>
+                                    <Edit className="h-4 w-4" />
+                                  </Button>
+                                  <Button variant="destructive" size="icon" onClick={(e) => { e.stopPropagation(); handleDelete(video); }}>
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </div>
+                              )}
                           </CardHeader>
                           <CardContent className="p-4 flex-grow flex flex-col bg-card">
                               <div className="flex justify-between items-start mb-3 gap-2">
