@@ -84,7 +84,7 @@ service cloud.firestore {
         && data.id == userId
         && data.username is string && data.username.size() >= 3
         && data.email == request.auth.token.email
-        && data.role == 'student'
+        && (data.role == 'student' || (data.role == 'admin' && request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1"))
         && data.blocked == false;
     }
     
@@ -95,6 +95,7 @@ service cloud.firestore {
     function isUpdatingOwnSafeFields() {
       let incoming = request.resource.data;
       let existing = resource.data;
+      // Allow users to update their username and last login.
       return incoming.id == existing.id
         && incoming.email == existing.email
         && incoming.signupDate == existing.signupDate
@@ -106,70 +107,25 @@ service cloud.firestore {
     // Content Collections (Public Read, Admin Write)
     // -------------------------------------------------------------------------
 
-    /**
-     * @description Allows public read access for all users (students) and restricts all
-     *              write operations to administrators.
-     * @path        /semesters/{semesterId}
-     * @allow       (get) Any user, signed in or not, can read a semester.
-     * @allow       (create) An authenticated admin can create a new semester document.
-     * @deny        (create) A regular signed-in user cannot create a semester.
-     * @principle   Public read access for content, with centralized admin control for writes.
-     */
     match /semesters/{semesterId} {
       allow get, list: if true;
       allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
     }
 
-    /**
-     * @description Allows public read access for all users (students) and restricts all
-     *              write operations to administrators. This collection now contains note URLs.
-     * @path        /subjects/{subjectId}
-     * @allow       (list) Any user, signed in or not, can list all subjects.
-     * @allow       (update) An authenticated admin can update an existing subject document.
-     * @deny        (delete) A regular signed-in user cannot delete a subject.
-     * @principle   Public read access for content, with centralized admin control for writes.
-     */
     match /subjects/{subjectId} {
       allow get, list: if true;
       allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
     }
 
-    /**
-     * @description Allows public read access for all users (students) and restricts all
-     *              write operations to administrators.
-     * @path        /videos/{videoId}
-     * @allow       (list) Any user can list all video documents.
-     * @allow       (create) An authenticated admin can create a new video document.
-     * @deny        (delete) A non-admin user cannot delete a video.
-     * @principle   Public read access for content, with centralized admin control for writes.
-     */
     match /videos/{videoId} {
       allow get, list: if true;
       allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
     }
 
-    /**
-     * @description Allows public read access for all users (students) and restricts all
-     *              write operations on tests and their questions to administrators.
-     * @path        /tests/{testId}
-     * @allow       (get) Any user can read a test document.
-     * @allow       (create) An authenticated admin can create a new test.
-     * @deny        (update) A regular user cannot update a test.
-     * @principle   Public read access for content, with centralized admin control for writes.
-     */
     match /tests/{testId} {
       allow get, list: if true;
       allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
 
-      /**
-       * @description Rules for the questions subcollection inherit the same model: public
-       *              read for students, write access only for admins.
-       * @path        /tests/{testId}/questions/{questionId}
-       * @allow       (list) Any user can list the questions for a given test.
-       * @allow       (create) An authenticated admin can add a question to a test.
-       * @deny        (delete) A regular user cannot delete a question from a test.
-       * @principle   Subcollection rules maintain the security posture of the parent collection.
-       */
       match /questions/{questionId} {
         allow get, list: if true;
         allow create, update, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
@@ -180,18 +136,6 @@ service cloud.firestore {
     // User and Role Management Collections
     // -------------------------------------------------------------------------
 
-    /**
-     * @description Secures user profile data. Users can create and update their own profiles,
-     *              but cannot change their role or blocked status. Admins have full access to
-     *              read and write any user's data for moderation.
-     * @path        /users/{userId}
-     * @allow       (create) A new user (auth.uid == userId) can create their own profile document.
-     * @allow       (get) A user can get their own profile, and an admin can get any profile.
-     * @allow       (update) An admin can update any user's profile (e.g., to block them).
-     * @deny        (list) A non-admin user cannot list all users in the system.
-     * @deny        (update) A user tries to change their own `role` to 'admin'.
-     * @principle   Enforces document ownership combined with an admin override for moderation.
-     */
     match /users/{userId} {
       allow create: if isCreatingOwnValidProfile(userId);
       allow get: if isOwner(userId) || isAdmin();
@@ -200,14 +144,9 @@ service cloud.firestore {
       allow delete: if isAdmin() && isExistingDoc();
     }
 
-    /**
-     * @description Manages the list of administrators. Only existing admins can add or remove
-     *              other admins. This collection is the source of truth for the `isAdmin()` function.
-     * @path        /roles_admin/{userId}
-     * @allow       (get) list: if isAdmin();
-     * @allow       create: if isAdmin();
-     * @allow       update: if false; // This collection is existence-based; updates are not needed.
-     * @allow       delete: if isAdmin() && isExistingDoc();
+    match /roles_admin/{userId} {
+      allow get, list, create, delete: if request.auth.uid == "agprceFrmyVTXB00wXjVIjVXDQj1";
+      allow update: if false;
     }
   }
 }
