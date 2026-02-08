@@ -9,7 +9,6 @@ import {
   FileText,
   PlayCircle,
   ClipboardList,
-  User,
   PanelLeft,
   Settings,
   Users,
@@ -26,6 +25,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { Separator } from '../ui/separator';
 
 const navItems = [
+  { href: '/', label: 'Home', icon: Home },
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/materials', label: 'Material', icon: BookOpen },
   { href: '/notes', label: 'Notes', icon: FileText },
@@ -48,15 +48,18 @@ export function AppSidebar() {
   const { profile } = useAuth();
 
   const isNavItemActive = (href: string) => {
-    // Exact match for dashboard, partial for others
-    if (href === '/dashboard' || href === '/admin/dashboard') return pathname === href;
-    return pathname.startsWith(href) && href !== '/';
+    // Exact match for root page.
+    if (href === '/') {
+        return pathname === '/';
+    }
+    // Partial match for all other pages.
+    return pathname.startsWith(href);
   }
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="border-b p-4">
-        <Link href="/dashboard" className="flex items-center gap-2">
+        <Link href="/" className="flex items-center gap-2">
             <Logo />
             {profile?.role === 'admin' && pathname.startsWith('/admin') && <span className="font-semibold text-muted-foreground">Admin</span>}
         </Link>
@@ -127,7 +130,7 @@ export function AppSidebar() {
             </SheetContent>
           </Sheet>
           <div className="flex-1">
-             <Link href="/dashboard" className="flex items-center gap-2">
+             <Link href="/" className="flex items-center gap-2">
                 <Logo />
                  {profile?.role === 'admin' && pathname.startsWith('/admin') && <span className="font-semibold text-muted-foreground">Admin</span>}
              </Link>
