@@ -42,11 +42,6 @@
           "type": "string",
           "description": "URL of the notes document (Google Drive link).",
           "format": "uri"
-        },
-        "practicalUrl": {
-          "type": "string",
-          "description": "URL of the practical document (Google Drive link).",
-          "format": "uri"
         }
       },
       "required": [

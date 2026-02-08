@@ -118,10 +118,7 @@ export default function NotesPage() {
                                     {subject.notesUrl ? (
                                         <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.notesUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Notes</Button>
                                     ) : null}
-                                    {subject.practicalUrl ? (
-                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.practicalUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Practicals</Button>
-                                    ) : null}
-                                    {!(subject.notesUrl || subject.practicalUrl) && (
+                                    {!subject.notesUrl && (
                                         <p className="p-2 text-xs text-muted-foreground text-center">No links available.</p>
                                     )}
                                 </div>
@@ -140,5 +137,3 @@ export default function NotesPage() {
     </>
   );
 }
-
-    

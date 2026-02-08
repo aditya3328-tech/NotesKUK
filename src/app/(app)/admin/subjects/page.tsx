@@ -23,7 +23,6 @@ const formSchema = z.object({
   name: z.string().min(3, { message: 'Subject name must be at least 3 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
-  practicalUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
 });
 type FormData = z.infer<typeof formSchema>;
 
@@ -49,7 +48,6 @@ export default function SubjectsPage() {
         name: '',
         semesterId: undefined,
         notesUrl: '',
-        practicalUrl: '',
     }
   });
 
@@ -59,14 +57,12 @@ export default function SubjectsPage() {
         name: selectedSubject.name, 
         semesterId: selectedSubject.semesterId,
         notesUrl: selectedSubject.notesUrl || '',
-        practicalUrl: selectedSubject.practicalUrl || '',
        });
     } else {
       reset({ 
         name: '', 
         semesterId: undefined,
         notesUrl: '',
-        practicalUrl: '',
       });
     }
   }, [selectedSubject, reset]);
@@ -215,16 +211,11 @@ export default function SubjectsPage() {
                     </div>
                      <div className="space-y-2">
                         <Label>Resource Links (Optional)</Label>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 gap-4">
                              <div className="space-y-2">
                                 <Label htmlFor="notesUrl" className="text-sm font-normal text-muted-foreground">Notes URL</Label>
                                 <Input id="notesUrl" placeholder="https://..." {...register('notesUrl')} />
                                 {errors.notesUrl && <p className="text-sm text-destructive">{errors.notesUrl.message}</p>}
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="practicalUrl" className="text-sm font-normal text-muted-foreground">Practicals URL</Label>
-                                <Input id="practicalUrl" placeholder="https://..." {...register('practicalUrl')} />
-                                {errors.practicalUrl && <p className="text-sm text-destructive">{errors.practicalUrl.message}</p>}
                             </div>
                         </div>
                      </div>
@@ -258,9 +249,8 @@ export default function SubjectsPage() {
                     <CardContent>
                         <ul className="text-sm text-muted-foreground list-disc pl-5 mt-2 space-y-1">
                             {subject.notesUrl && <li><a href={subject.notesUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Notes</a></li>}
-                            {subject.practicalUrl && <li><a href={subject.practicalUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Practicals</a></li>}
                         </ul>
-                        {!(subject.notesUrl || subject.practicalUrl) && (
+                        {!(subject.notesUrl) && (
                             <p className="text-sm text-muted-foreground mt-2">No links attached.</p>
                         )}
                     <div className="flex justify-end gap-2 pt-2">
