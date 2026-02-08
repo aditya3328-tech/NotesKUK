@@ -80,8 +80,12 @@ service cloud.firestore {
       let data = request.resource.data;
       return isOwner(userId)
         && data.id == userId
+        && data.username is string && data.username.size() >= 3
+        && data.email == request.auth.token.email
         && data.role == 'student'
-        && data.blocked == false;
+        && data.blocked == false
+        && data.signupDate == request.time
+        && data.lastLogin == request.time;
     }
     
     /**
@@ -92,6 +96,8 @@ service cloud.firestore {
       let incoming = request.resource.data;
       let existing = resource.data;
       return incoming.id == existing.id
+        && incoming.email == existing.email
+        && incoming.signupDate == existing.signupDate
         && incoming.role == existing.role
         && incoming.blocked == existing.blocked;
     }

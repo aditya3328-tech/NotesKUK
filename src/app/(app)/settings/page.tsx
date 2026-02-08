@@ -14,14 +14,17 @@ import { Switch } from '@/components/ui/switch';
 import { useTheme } from 'next-themes';
 import { useToast } from '@/hooks/use-toast';
 import { updateProfile } from 'firebase/auth';
+import { useFirebase } from '@/firebase';
+import { doc, updateDoc } from 'firebase/firestore';
 
 export default function SettingsPage() {
   const { user, profile, loading } = useAuth();
+  const { firestore } = useFirebase();
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
 
-  const [displayName, setDisplayName] = useState(profile?.displayName || '');
+  const [displayName, setDisplayName] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -34,13 +37,19 @@ export default function SettingsPage() {
   }, [user, profile, loading, router]);
 
   const handleNameChange = async () => {
-    if (!user) return;
+    if (!user || !firestore) return;
 
     if (displayName.trim() === profile?.displayName) return;
 
     setIsSaving(true);
     try {
+      // Update Firebase Auth profile
       await updateProfile(user, { displayName: displayName.trim() });
+      
+      // Update Firestore document
+      const userDocRef = doc(firestore, 'users', user.uid);
+      await updateDoc(userDocRef, { username: displayName.trim() });
+
       toast({
         title: 'Success',
         description: 'Your name has been updated.',

@@ -10,6 +10,8 @@ import {
   GoogleAuthProvider,
   signInWithPopup,
   updateProfile,
+  sendEmailVerification,
+  signOut,
 } from 'firebase/auth';
 import { useFirebase } from '@/firebase';
 import { useRouter } from 'next/navigation';
@@ -20,34 +22,68 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
+import {
+  doc,
+  setDoc,
+  getDoc,
+  serverTimestamp,
+  updateDoc,
+} from 'firebase/firestore';
 
 interface UserAuthFormProps extends React.HTMLAttributes<HTMLDivElement> {
   variant: 'login' | 'signup';
 }
 
-const formSchema = z.object({
+const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
-  password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  password: z.string().min(1, { message: 'Password is required.' }),
 });
 
-type FormData = z.infer<typeof formSchema>;
+const signupSchema = z.object({
+  username: z
+    .string()
+    .min(3, { message: 'Username must be at least 3 characters.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
+  password: z
+    .string()
+    .min(8, { message: 'Password must be at least 8 characters.' })
+    .regex(/[a-z]/, { message: 'Password must contain a lowercase letter.' })
+    .regex(/[0-9]/, { message: 'Password must contain a number.' })
+    .regex(/[@&#]/, { message: 'Password must contain one of: @, &, #' }),
+});
 
-export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps) {
+export function UserAuthForm({
+  className,
+  variant,
+  ...props
+}: UserAuthFormProps) {
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const { toast } = useToast();
   const router = useRouter();
-  const { auth } = useFirebase();
+  const { auth, firestore } = useFirebase();
+
+  const currentSchema = variant === 'signup' ? signupSchema : loginSchema;
+  type FormData = z.infer<typeof currentSchema>;
 
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(currentSchema),
+    defaultValues:
+      variant === 'signup'
+        ? { username: '', email: '', password: '' }
+        : { email: '', password: '' },
   });
 
   const handleAuthSuccess = () => {
-    toast({ title: variant === 'signup' ? 'Account created successfully!' : 'Logged in successfully!' });
+    toast({
+      title:
+        variant === 'signup'
+          ? 'Account created successfully!'
+          : 'Logged in successfully!',
+    });
     router.push('/dashboard');
   };
 
@@ -66,7 +102,7 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
       case 'auth/popup-closed-by-user':
         return; // Don't show a toast for this
     }
-    
+
     toast({
       title: `${variant === 'signup' ? 'Sign up' : 'Sign in'} failed`,
       description,
@@ -76,15 +112,106 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
 
   const onSubmit = async (data: FormData) => {
     setIsLoading(true);
+    if (variant === 'signup') {
+      const signupData = data as z.infer<typeof signupSchema>;
+      try {
+        const userCredential = await createUserWithEmailAndPassword(
+          auth,
+          signupData.email,
+          signupData.password
+        );
+        const user = userCredential.user;
+
+        await updateProfile(user, { displayName: signupData.username });
+
+        const userDocRef = doc(firestore, 'users', user.uid);
+        await setDoc(userDocRef, {
+          id: user.uid,
+          username: signupData.username,
+          email: user.email,
+          role: 'student',
+          blocked: false,
+          signupDate: serverTimestamp(),
+          lastLogin: serverTimestamp(),
+        });
+
+        await sendEmailVerification(user);
+
+        toast({
+          title: 'Account Created!',
+          description:
+            'Please check your email to verify your account before logging in.',
+        });
+        router.push('/login');
+      } catch (error: any) {
+        handleAuthError(error);
+      } finally {
+        setIsLoading(false);
+      }
+    } else {
+      // Login
+      const loginData = data as z.infer<typeof loginSchema>;
+      try {
+        const userCredential = await signInWithEmailAndPassword(
+          auth,
+          loginData.email,
+          loginData.password
+        );
+        const user = userCredential.user;
+
+        if (!user.emailVerified) {
+          await signOut(auth);
+          toast({
+            title: 'Email Not Verified',
+            description: 'Please verify your email before logging in.',
+            variant: 'destructive',
+          });
+          setIsLoading(false);
+          return;
+        }
+
+        const userDocRef = doc(firestore, 'users', user.uid);
+        await updateDoc(userDocRef, {
+          lastLogin: serverTimestamp(),
+        });
+
+        handleAuthSuccess();
+      } catch (error: any) {
+        handleAuthError(error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
     try {
-      if (variant === 'signup') {
-        const userCredential = await createUserWithEmailAndPassword(auth, data.email, data.password);
-        await updateProfile(userCredential.user, {
-            displayName: data.email.split('@')[0],
+      const provider = new GoogleAuthProvider();
+      const result = await signInWithPopup(auth, provider);
+      const user = result.user;
+
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDocSnap = await getDoc(userDocRef);
+
+      if (!userDocSnap.exists()) {
+        // New user via Google
+        await setDoc(userDocRef, {
+          id: user.uid,
+          username: user.displayName,
+          email: user.email,
+          role: 'student',
+          blocked: false,
+          signupDate: serverTimestamp(),
+          lastLogin: serverTimestamp(),
         });
       } else {
-        await signInWithEmailAndPassword(auth, data.email, data.password);
+        // Existing user
+        await updateDoc(userDocRef, {
+          lastLogin: serverTimestamp(),
+        });
       }
+
       handleAuthSuccess();
     } catch (error: any) {
       handleAuthError(error);
@@ -93,23 +220,30 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
     }
   };
 
-  const handleGoogleSignIn = async () => {
-    setIsLoading(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      await signInWithPopup(auth, provider);
-      handleAuthSuccess();
-    } catch (error: any) {
-       handleAuthError(error);
-    } finally {
-      setIsLoading(false);
-    }
-  }
-
   return (
     <div className={cn('grid gap-6', className)} {...props}>
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid gap-4">
+          {variant === 'signup' && (
+            <div className="grid gap-2">
+              <Label htmlFor="username">Username</Label>
+              <Input
+                id="username"
+                placeholder="Your Name"
+                type="text"
+                autoCapitalize="words"
+                autoComplete="username"
+                autoCorrect="off"
+                disabled={isLoading}
+                {...register('username')}
+              />
+              {errors?.username && (
+                <p className="px-1 text-xs text-destructive">
+                  {(errors.username as any).message}
+                </p>
+              )}
+            </div>
+          )}
           <div className="grid gap-2">
             <Label htmlFor="email">Email</Label>
             <Input
@@ -122,7 +256,11 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
               disabled={isLoading}
               {...register('email')}
             />
-            {errors?.email && <p className="px-1 text-xs text-destructive">{errors.email.message}</p>}
+            {errors?.email && (
+              <p className="px-1 text-xs text-destructive">
+                {errors.email.message}
+              </p>
+            )}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="password">Password</Label>
@@ -133,7 +271,11 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
               disabled={isLoading}
               {...register('password')}
             />
-            {errors?.password && <p className="px-1 text-xs text-destructive">{errors.password.message}</p>}
+            {errors?.password && (
+              <p className="px-1 text-xs text-destructive">
+                {errors.password.message}
+              </p>
+            )}
           </div>
           <Button disabled={isLoading} className="font-semibold">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -146,14 +288,32 @@ export function UserAuthForm({ className, variant, ...props }: UserAuthFormProps
           <span className="w-full border-t" />
         </div>
         <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+          <span className="bg-background px-2 text-muted-foreground">
+            Or continue with
+          </span>
         </div>
       </div>
-       <Button variant="outline" type="button" disabled={isLoading} onClick={handleGoogleSignIn}>
+      <Button
+        variant="outline"
+        type="button"
+        disabled={isLoading}
+        onClick={handleGoogleSignIn}
+      >
         {isLoading ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
-          <svg className="mr-2 h-4 w-4" role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>Google</title><path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.83 0-6.94-3.1-6.94-6.94s3.1-6.94 6.94-6.94c2.2 0 3.58.88 4.42 1.68l2.52-2.42C18.13 2.2 15.47 1 12.48 1 5.88 1 1 5.88 1 12.48s4.88 11.48 11.48 11.48c6.48 0 11.02-4.56 11.02-11.02 0-.74-.07-1.47-.2-2.18z" fill="currentColor"/></svg>
+          <svg
+            className="mr-2 h-4 w-4"
+            role="img"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <title>Google</title>
+            <path
+              d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.62 1.62-4.55 1.62-3.83 0-6.94-3.1-6.94-6.94s3.1-6.94 6.94-6.94c2.2 0 3.58.88 4.42 1.68l2.52-2.42C18.13 2.2 15.47 1 12.48 1 5.88 1 1 5.88 1 12.48s4.88 11.48 11.48 11.48c6.48 0 11.02-4.56 11.02-11.02 0-.74-.07-1.47-.2-2.18z"
+              fill="currentColor"
+            />
+          </svg>
         )}{' '}
         Google
       </Button>

@@ -1,47 +1,45 @@
 'use client';
 import { useState, useEffect } from 'react';
-import { useUser, useAuth as useFirebaseAuthInstance } from '@/firebase';
+import { useUser, useAuth as useFirebaseAuthInstance, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { AppUser } from '@/lib/types';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc } from 'firebase/firestore';
+import { User } from 'firebase/auth';
 
 export const useAuth = () => {
-  const { user: initialUser, isUserLoading: authLoading, userError } = useUser();
+  const { user, isUserLoading: authLoading, userError } = useUser();
   const auth = useFirebaseAuthInstance();
-  const [profile, setProfile] = useState<AppUser | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
+  const firestore = useFirestore();
+
+  const userDocRef = useMemoFirebase(() => (user ? doc(firestore, 'users', user.uid) : null), [firestore, user]);
+
+  const { data: profileData, isLoading: profileLoading } = useDoc<AppUser>(userDocRef);
+
   const [combinedLoading, setCombinedLoading] = useState(true);
 
   useEffect(() => {
-    const updateUserProfile = (user: User | null) => {
-       if (user) {
-        // Construct a profile from the auth user object
-        const userProfile: AppUser = {
-          uid: user.uid,
-          email: user.email,
-          displayName: user.displayName || user.email?.split('@')[0] || 'User',
-          photoURL: user.photoURL,
-          role: 'student', // Default role
-        };
-        setProfile(userProfile);
-      } else {
-        setProfile(null);
+    // We are loading if auth is loading OR if a user is present but their profile hasn't loaded yet.
+    const loading = authLoading || (!!user && profileLoading);
+    setCombinedLoading(loading);
+  }, [authLoading, profileLoading, user]);
+
+  // Derive the profile. If we have profileData from Firestore, use it.
+  // Otherwise, if we have an auth user but no Firestore profile yet (e.g., during initial load or if the doc doesn't exist),
+  // create a temporary fallback profile.
+  const profile: AppUser | null = profileData
+    ? {
+        ...profileData,
+        displayName: profileData.username || user?.displayName || 'User', // Ensure displayName has a value
+        photoURL: user?.photoURL || null,
       }
-      setProfileLoading(false);
-    }
-    
-    updateUserProfile(initialUser);
-
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-        updateUserProfile(user);
-    });
-
-    return () => unsubscribe();
-  }, [initialUser, auth]);
-
-
-  useEffect(() => {
-    setCombinedLoading(authLoading || profileLoading);
-  }, [authLoading, profileLoading]);
-
-  return { auth, user: initialUser, profile, loading: combinedLoading, error: userError };
+    : user
+    ? {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || user.email?.split('@')[0] || 'User',
+        photoURL: user.photoURL,
+        role: 'student', // Default fallback role
+      }
+    : null;
+  
+  return { auth, user, profile, loading: combinedLoading, error: userError };
 };

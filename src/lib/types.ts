@@ -4,4 +4,8 @@ export type AppUser = {
   displayName: string | null;
   photoURL: string | null;
   role: 'student' | 'admin';
+  username?: string;
+  blocked?: boolean;
+  signupDate?: any;
+  lastLogin?: any;
 };

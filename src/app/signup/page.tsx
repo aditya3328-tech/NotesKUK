@@ -42,10 +42,10 @@ export default function SignupPage() {
         <div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[350px]">
           <div className="flex flex-col space-y-2 text-center">
             <h1 className="text-2xl font-semibold font-headline tracking-tight">
-              Sign Up
+              Create an account
             </h1>
             <p className="text-sm text-muted-foreground">
-              Enter your details below to get started
+              Enter your details below to create your account. A verification link will be sent to your email.
             </p>
           </div>
           <UserAuthForm variant="signup" />
