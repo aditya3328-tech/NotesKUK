@@ -45,14 +45,16 @@ service cloud.firestore {
 
     /**
      * Checks if the user has admin privileges.
-     * This is the core of the security model. An admin is defined either by the
-     * existence of a document in the /roles_admin collection with their UID,
-     * or by having a `role` property set to 'admin' in their user profile document.
-     * The `exists()` check is more performant, but checking the user profile simplifies role management.
+     * This version is more robust. It safely checks that the user document exists,
+     * contains a 'role' field, and that the role is 'admin'. This prevents errors
+     * if the document or field is missing.
      */
     function isAdmin() {
+      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
+      // First, check if the user has an entry in the high-performance `roles_admin` collection.
+      // Then, fallback to checking the `role` field in their main user profile document.
       return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))
-          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+          || (userDoc != null && 'role' in userDoc.data && userDoc.data.role == 'admin');
     }
 
     /**
