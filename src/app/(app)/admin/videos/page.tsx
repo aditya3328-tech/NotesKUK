@@ -123,87 +123,86 @@ export default function AddVideoPage() {
       />
       <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
         <Card className="max-w-4xl mx-auto">
-          <CardHeader>
-            <CardTitle>Add New Video</CardTitle>
-          </CardHeader>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <CardContent className="grid md:grid-cols-2 gap-8">
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="title">Video Title</Label>
-                  <Input id="title" placeholder="e.g., Introduction to Data Structures" {...register('title')} />
-                  {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
-                </div>
+            <CardContent className="pt-6">
+                <div className="grid md:grid-cols-2 gap-8">
+                    <div className="space-y-6">
+                        <h2 className="text-2xl font-bold font-headline tracking-tight">Add New Video</h2>
+                        <div className="space-y-2">
+                            <Label htmlFor="title">Video Title</Label>
+                            <Input id="title" placeholder="e.g., Introduction to Data Structures" {...register('title')} />
+                            {errors.title && <p className="text-sm text-destructive">{errors.title.message}</p>}
+                        </div>
 
-                <div className="space-y-2">
-                    <Label htmlFor="semesterId">Semester</Label>
-                    <Controller
-                    control={control}
-                    name="semesterId"
-                    render={({ field }) => (
-                        <Select onValueChange={field.onChange} value={field.value}>
-                        <SelectTrigger><SelectValue placeholder="Select a semester" /></SelectTrigger>
-                        <SelectContent>
-                            {semesters?.map(semester => (
-                            <SelectItem key={semester.id} value={semester.id}>{semester.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
-                    )}
-                    />
-                    {errors.semesterId && <p className="text-sm text-destructive">{errors.semesterId.message}</p>}
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="subjectId">Subject</Label>
-                    <Controller
-                    control={control}
-                    name="subjectId"
-                    render={({ field }) => (
-                        <Select onValueChange={field.onChange} value={field.value} disabled={!selectedSemesterId}>
-                        <SelectTrigger><SelectValue placeholder="Select a subject" /></SelectTrigger>
-                        <SelectContent>
-                            {filteredSubjects.map(subject => (
-                            <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
-                    )}
-                    />
-                    {errors.subjectId && <p className="text-sm text-destructive">{errors.subjectId.message}</p>}
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="youtubeUrl">YouTube URL</Label>
-                  <div className="relative">
-                      <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." {...register('youtubeUrl')} className="pl-10" />
-                  </div>
-                  {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
-                </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="semesterId">Semester</Label>
+                            <Controller
+                            control={control}
+                            name="semesterId"
+                            render={({ field }) => (
+                                <Select onValueChange={field.onChange} value={field.value}>
+                                <SelectTrigger><SelectValue placeholder="Select a semester" /></SelectTrigger>
+                                <SelectContent>
+                                    {semesters?.map(semester => (
+                                    <SelectItem key={semester.id} value={semester.id}>{semester.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                                </Select>
+                            )}
+                            />
+                            {errors.semesterId && <p className="text-sm text-destructive">{errors.semesterId.message}</p>}
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="subjectId">Subject</Label>
+                            <Controller
+                            control={control}
+                            name="subjectId"
+                            render={({ field }) => (
+                                <Select onValueChange={field.onChange} value={field.value} disabled={!selectedSemesterId}>
+                                <SelectTrigger><SelectValue placeholder="Select a subject" /></SelectTrigger>
+                                <SelectContent>
+                                    {filteredSubjects.map(subject => (
+                                    <SelectItem key={subject.id} value={subject.id}>{subject.name}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                                </Select>
+                            )}
+                            />
+                            {errors.subjectId && <p className="text-sm text-destructive">{errors.subjectId.message}</p>}
+                        </div>
+                        
+                        <div className="space-y-2">
+                            <Label htmlFor="youtubeUrl">YouTube URL</Label>
+                            <div className="relative">
+                                <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." {...register('youtubeUrl')} className="pl-10" />
+                            </div>
+                            {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
+                        </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="duration">Duration (Optional)</Label>
-                    <Input id="duration" placeholder="e.g., 45:30" {...register('duration')} />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="description">Description (Optional)</Label>
-                    <Textarea id="description" placeholder="A brief summary..." {...register('description')} className="h-[40px]"/>
-                  </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="duration">Duration (Optional)</Label>
+                                <Input id="duration" placeholder="e.g., 45:30" {...register('duration')} />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="description">Description (Optional)</Label>
+                                <Textarea id="description" placeholder="A brief summary..." {...register('description')} />
+                            </div>
+                        </div>
+                    </div>
+                    <div className="space-y-2 mt-12">
+                        <Label>Preview</Label>
+                        <div className="aspect-video border bg-muted rounded-lg flex items-center justify-center overflow-hidden">
+                        {thumbnailUrl ? (
+                            <Image src={thumbnailUrl} alt="YouTube Thumbnail Preview" width={480} height={270} className="w-full h-full object-cover"/>
+                        ) : (
+                            <p className="text-muted-foreground text-sm">Paste a YouTube URL to see a preview</p>
+                        )}
+                        </div>
+                        {youtubeId && <p className="text-xs text-muted-foreground pt-2">Video ID: {youtubeId}</p>}
+                    </div>
                 </div>
-
-              </div>
-              <div className="space-y-2">
-                <Label>Preview</Label>
-                <div className="aspect-video border bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-                  {thumbnailUrl ? (
-                    <Image src={thumbnailUrl} alt="YouTube Thumbnail Preview" width={480} height={270} className="w-full h-full object-cover"/>
-                  ) : (
-                    <p className="text-muted-foreground text-sm">Paste a YouTube URL to see a preview</p>
-                  )}
-                </div>
-                 {youtubeId && <p className="text-xs text-muted-foreground">Video ID: {youtubeId}</p>}
-              </div>
             </CardContent>
             <CardFooter className="justify-end gap-2">
               <Button type="button" variant="outline" onClick={() => reset()}>
