@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -6,56 +7,56 @@ import { Card, CardContent } from '@/components/ui/card';
 
 const SyllabusLogo = () => (
     <div className="flex flex-col items-center justify-center h-full text-foreground">
-        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400">
+        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
             <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
         </svg>
-        <span className="mt-2 text-lg font-bold">Syllabus</span>
-        <span className="text-xs text-muted-foreground">by KU NOTES</span>
+        <span className="mt-2 text-2xl font-bold">Syllabus</span>
+        <span className="text-sm text-muted-foreground">by KU NOTES</span>
     </div>
 );
 
 const NotesLogo = () => (
     <div className="flex flex-col items-center justify-center h-full text-foreground">
         <div className="flex items-center">
-            <span className="text-3xl font-bold tracking-tighter">n</span>
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400 -mx-1">
+            <span className="text-5xl font-bold tracking-tighter">n</span>
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400 -mx-1">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
             </svg>
-            <span className="text-3xl font-bold tracking-tighter">tes</span>
+            <span className="text-5xl font-bold tracking-tighter">tes</span>
         </div>
-        <span className="text-md font-semibold">KU NOTES</span>
+        <span className="text-xl font-semibold">KU NOTES</span>
   </div>
 );
 
 const PyqLogo = () => (
     <div className="flex flex-col items-center justify-center h-full text-foreground">
-         <svg width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="text-yellow-400 mb-1 fill-current">
+         <svg width="40" height="40" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="text-yellow-400 mb-1 fill-current">
             <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c.68 0 1.35-.07 2-.2.83-1.03 1.5-2.22 1.95-3.55C14.88 18.6 13.5 19 12 19c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.5 0 2.88.4 4.15 1.25.3-.5.64-1 .99-1.5C15.79 3.12 14.05 2 12 2zm7.5 10c-1.07 0-2.09.25-3 .72.91 1.21 1.5 2.65 1.5 4.28 0 .2-.02.39-.04.58.55.08 1.1.12 1.64.12 2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path>
         </svg>
-        <span className="text-3xl font-bold tracking-tighter">pyq</span>
+        <span className="text-5xl font-bold tracking-tighter">pyq</span>
         <svg width="80" height="20" viewBox="0 0 100 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-yellow-400">
             <path d="M10 15 C 30 5, 70 5, 90 15" stroke="currentColor" strokeWidth="2" fill="none"/>
         </svg>
-        <span className="text-xs text-muted-foreground -mt-2">by KU NOTES</span>
+        <span className="text-sm text-muted-foreground -mt-2">by KU NOTES</span>
   </div>
 );
 
 const PracticalsLogo = () => (
   <div className="flex flex-col items-center justify-center h-full text-foreground">
-     <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400">
+     <svg width="72" height="72" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400">
       <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v2H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 19.5zM14 8h-4v2h4V8zm-4 4h4v2h-4v-2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
     </svg>
-    <span className="mt-2 text-xl font-bold">Practicals</span>
-    <span className="text-xs text-muted-foreground">by KU NOTES</span>
+    <span className="mt-2 text-2xl font-bold">Practicals</span>
+    <span className="text-sm text-muted-foreground">by KU NOTES</span>
   </div>
 );
 
 const SolvedPyqLogo = () => (
     <div className="flex flex-col items-center justify-center h-full text-foreground">
-        <span className="text-xl font-bold tracking-tighter">SOLVED</span>
-        <span className="text-3xl font-black tracking-wider border-b-4 border-t-4 border-current -my-1 px-2">PYQ</span>
-        <span className="text-xs text-muted-foreground">by KU NOTES</span>
+        <span className="text-2xl font-bold tracking-tighter">SOLVED</span>
+        <span className="text-4xl font-black tracking-wider border-b-4 border-t-4 border-current -my-1 px-2">PYQ</span>
+        <span className="text-sm text-muted-foreground">by KU NOTES</span>
   </div>
 );
 
