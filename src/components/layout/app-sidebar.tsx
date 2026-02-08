@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState, useEffect } from 'react';
 import {
   Home,
   LayoutDashboard,
@@ -23,6 +24,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { UserButton } from '../auth/user-button';
 import { useAuth } from '@/hooks/use-auth';
 import { Separator } from '../ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
@@ -46,6 +48,11 @@ const adminNavItems = [
 export function AppSidebar() {
   const pathname = usePathname();
   const { profile } = useAuth();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const isNavItemActive = (href: string) => {
     // Exact match for root page.
@@ -118,24 +125,29 @@ export function AppSidebar() {
         {sidebarContent}
       </aside>
       <header className="md:hidden sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6 z-50">
-         <Sheet>
-            <SheetTrigger asChild>
-              <Button size="icon" variant="outline">
-                <PanelLeft className="h-5 w-5" />
-                <span className="sr-only">Toggle Menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="p-0 w-64">
-              {sidebarContent}
-            </SheetContent>
-          </Sheet>
-          <div className="flex-1">
-             <Link href="/" className="flex items-center gap-2">
-                <Logo />
-                 {profile?.role === 'admin' && pathname.startsWith('/admin') && <span className="font-semibold text-muted-foreground">Admin</span>}
-             </Link>
-          </div>
-          <UserButton/>
+        {isClient ? (
+          <Sheet>
+              <SheetTrigger asChild>
+                <Button size="icon" variant="outline">
+                  <PanelLeft className="h-5 w-5" />
+                  <span className="sr-only">Toggle Menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="p-0 w-64">
+                {sidebarContent}
+              </SheetContent>
+            </Sheet>
+          ) : (
+            <Skeleton className="h-10 w-10" />
+          )
+        }
+        <div className="flex-1">
+            <Link href="/" className="flex items-center gap-2">
+            <Logo />
+                {profile?.role === 'admin' && pathname.startsWith('/admin') && <span className="font-semibold text-muted-foreground">Admin</span>}
+            </Link>
+        </div>
+        <UserButton/>
       </header>
     </>
   );
