@@ -36,9 +36,9 @@ const navItems = [
 
 const adminNavItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/semesters', label: 'Semesters', icon: BookOpen },
-  { href: '/admin/subjects', label: 'Subjects', icon: NotebookText },
-  { href: '/admin/videos', label: 'Videos', icon: PlayCircle },
+  { href: '/admin/semesters', label: 'Manage Semesters', icon: BookOpen },
+  { href: '/admin/subjects', label: 'Manage Subjects', icon: NotebookText },
+  { href: '/admin/videos', label: 'Manage Videos', icon: PlayCircle },
   { href: '/admin/tests', label: 'Test', icon: ClipboardCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
 ];

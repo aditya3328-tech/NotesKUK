@@ -119,7 +119,7 @@ export default function AddVideoPage() {
   return (
     <>
       <PageHeader
-        title="Video Manager"
+        title="Manage Videos"
       />
       <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
         <Card className="max-w-4xl mx-auto">
