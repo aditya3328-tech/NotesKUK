@@ -42,6 +42,11 @@
           "type": "string",
           "description": "URL of the notes document (Google Drive link).",
           "format": "uri"
+        },
+        "youtubeUrl": {
+          "type": "string",
+          "description": "URL of a representative YouTube video for the subject.",
+          "format": "uri"
         }
       },
       "required": [

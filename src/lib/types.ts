@@ -20,6 +20,7 @@ export type Subject = {
   name: string;
   semesterId: string;
   notesUrl?: string;
+  youtubeUrl?: string;
 };
 
 export type Video = {

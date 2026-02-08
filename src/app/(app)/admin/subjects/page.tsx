@@ -23,6 +23,7 @@ const formSchema = z.object({
   name: z.string().min(3, { message: 'Subject name must be at least 3 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  youtubeUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
 });
 type FormData = z.infer<typeof formSchema>;
 
@@ -48,6 +49,7 @@ export default function SubjectsPage() {
         name: '',
         semesterId: undefined,
         notesUrl: '',
+        youtubeUrl: '',
     }
   });
 
@@ -57,12 +59,14 @@ export default function SubjectsPage() {
         name: selectedSubject.name, 
         semesterId: selectedSubject.semesterId,
         notesUrl: selectedSubject.notesUrl || '',
+        youtubeUrl: selectedSubject.youtubeUrl || '',
        });
     } else {
       reset({ 
         name: '', 
         semesterId: undefined,
         notesUrl: '',
+        youtubeUrl: '',
       });
     }
   }, [selectedSubject, reset]);
@@ -217,6 +221,11 @@ export default function SubjectsPage() {
                                 <Input id="notesUrl" placeholder="https://..." {...register('notesUrl')} />
                                 {errors.notesUrl && <p className="text-sm text-destructive">{errors.notesUrl.message}</p>}
                             </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="youtubeUrl" className="text-sm font-normal text-muted-foreground">YouTube URL</Label>
+                                <Input id="youtubeUrl" placeholder="https://..." {...register('youtubeUrl')} />
+                                {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
+                            </div>
                         </div>
                      </div>
                 </CardContent>
@@ -249,8 +258,9 @@ export default function SubjectsPage() {
                     <CardContent>
                         <ul className="text-sm text-muted-foreground list-disc pl-5 mt-2 space-y-1">
                             {subject.notesUrl && <li><a href={subject.notesUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Notes</a></li>}
+                            {subject.youtubeUrl && <li><a href={subject.youtubeUrl} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">YouTube Video</a></li>}
                         </ul>
-                        {!(subject.notesUrl) && (
+                        {!(subject.notesUrl || subject.youtubeUrl) && (
                             <p className="text-sm text-muted-foreground mt-2">No links attached.</p>
                         )}
                     <div className="flex justify-end gap-2 pt-2">
