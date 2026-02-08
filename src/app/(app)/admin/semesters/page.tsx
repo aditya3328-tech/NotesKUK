@@ -12,6 +12,8 @@ import { SemesterFormDialog } from '@/components/admin/semester-dialog';
 import { DeleteDialog } from '@/components/admin/delete-dialog';
 import { deleteDoc, doc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 export default function SemestersPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -39,15 +41,22 @@ export default function SemestersPage() {
   
   const confirmDelete = async () => {
     if (!firestore || !selectedSemester) return;
-    try {
-      await deleteDoc(doc(firestore, 'semesters', selectedSemester.id));
-      toast({ title: 'Success', description: 'Semester deleted successfully.' });
-    } catch (error) {
-      toast({ title: 'Error', description: 'Failed to delete semester.', variant: 'destructive' });
-    } finally {
-      setIsDeleteDialogOpen(false);
-      setSelectedSemester(null);
-    }
+    const semesterDocRef = doc(firestore, 'semesters', selectedSemester.id);
+    deleteDoc(semesterDocRef)
+      .then(() => {
+        toast({ title: 'Success', description: 'Semester deleted successfully.' });
+      })
+      .catch(() => {
+        const permissionError = new FirestorePermissionError({
+          path: semesterDocRef.path,
+          operation: 'delete',
+        });
+        errorEmitter.emit('permission-error', permissionError);
+      })
+      .finally(() => {
+        setIsDeleteDialogOpen(false);
+        setSelectedSemester(null);
+      });
   };
 
   return (

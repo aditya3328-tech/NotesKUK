@@ -15,9 +15,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { useFirebase } from '@/firebase';
-import { collection, addDoc, doc, updateDoc } from 'firebase/firestore';
+import { collection, doc, updateDoc, setDoc } from 'firebase/firestore';
 import { Semester } from '@/lib/types';
 import { Loader2 } from 'lucide-react';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError } from '@/firebase/errors';
 
 interface SemesterFormDialogProps {
   isOpen: boolean;
@@ -58,28 +60,47 @@ export function SemesterFormDialog({
 
   const onSubmit = async (data: FormData) => {
     if (!firestore) return;
-    try {
-      if (isEditMode && semester) {
-        const semesterDoc = doc(firestore, 'semesters', semester.id);
-        await updateDoc(semesterDoc, { name: data.name });
-        toast({
-          title: 'Success',
-          description: 'Semester updated successfully.',
+
+    if (isEditMode && semester) {
+      const semesterDocRef = doc(firestore, 'semesters', semester.id);
+      const updateData = { name: data.name };
+      updateDoc(semesterDocRef, updateData)
+        .then(() => {
+          toast({
+            title: 'Success',
+            description: 'Semester updated successfully.',
+          });
+          onOpenChange(false);
+        })
+        .catch(() => {
+          const permissionError = new FirestorePermissionError({
+            path: semesterDocRef.path,
+            operation: 'update',
+            requestResourceData: updateData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
         });
-      } else {
-        await addDoc(collection(firestore, 'semesters'), { name: data.name });
-        toast({
-          title: 'Success',
-          description: 'Semester created successfully.',
+    } else {
+      const semesterCollection = collection(firestore, 'semesters');
+      const newSemesterRef = doc(semesterCollection);
+      const semesterData = { name: data.name, id: newSemesterRef.id };
+
+      setDoc(newSemesterRef, semesterData)
+        .then(() => {
+          toast({
+            title: 'Success',
+            description: 'Semester created successfully.',
+          });
+          onOpenChange(false);
+        })
+        .catch(() => {
+          const permissionError = new FirestorePermissionError({
+            path: newSemesterRef.path,
+            operation: 'create',
+            requestResourceData: semesterData,
+          });
+          errorEmitter.emit('permission-error', permissionError);
         });
-      }
-      onOpenChange(false);
-    } catch (error) {
-      toast({
-        title: 'Error',
-        description: `Failed to ${isEditMode ? 'update' : 'create'} semester.`,
-        variant: 'destructive',
-      });
     }
   };
 
