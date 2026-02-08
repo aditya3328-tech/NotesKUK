@@ -38,8 +38,8 @@ const adminNavItems = [
   { href: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/admin/semesters', label: 'Semesters', icon: BookOpen },
   { href: '/admin/subjects', label: 'Subjects', icon: NotebookText },
-  { href: '/admin/videos', label: 'Manage Videos', icon: PlayCircle },
-  { href: '/admin/tests', label: 'Quizzes', icon: ClipboardCheck },
+  { href: '/admin/videos', label: 'Videos', icon: PlayCircle },
+  { href: '/admin/tests', label: 'Test', icon: ClipboardCheck },
   { href: '/admin/users', label: 'Users', icon: Users },
 ];
 
@@ -56,7 +56,10 @@ export function AppSidebar() {
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="border-b p-4">
-        <Link href="/dashboard"><Logo /></Link>
+        <Link href="/dashboard" className="flex items-center gap-2">
+            <Logo />
+            {profile?.role === 'admin' && pathname.startsWith('/admin') && <span className="font-semibold text-muted-foreground">Admin</span>}
+        </Link>
       </div>
       <nav className="flex-1 space-y-1 p-2">
         <p className="px-2 py-1 text-xs font-semibold text-muted-foreground/80">Student</p>
@@ -124,7 +127,10 @@ export function AppSidebar() {
             </SheetContent>
           </Sheet>
           <div className="flex-1">
-             <Link href="/dashboard"><Logo /></Link>
+             <Link href="/dashboard" className="flex items-center gap-2">
+                <Logo />
+                 {profile?.role === 'admin' && pathname.startsWith('/admin') && <span className="font-semibold text-muted-foreground">Admin</span>}
+             </Link>
           </div>
           <UserButton/>
       </header>
