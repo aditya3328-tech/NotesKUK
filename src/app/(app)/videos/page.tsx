@@ -6,7 +6,7 @@ import { PageHeader } from '@/components/page-header';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Search, Play, Clock } from 'lucide-react';
+import { Search, Play, Clock, PlusCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { LoginDialog } from '@/components/auth/login-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,12 +14,15 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Video, Subject, Semester } from '@/lib/types';
 import { VideoPlayerDialog } from '@/components/video-player-dialog';
+import { Button } from '@/components/ui/button';
+import { VideoFormDialog } from '@/components/admin/video-dialog';
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, profile } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
+  const [showVideoForm, setShowVideoForm] = useState(false);
 
   const firestore = useFirestore();
 
@@ -59,10 +62,27 @@ export default function VideosPage() {
         title={selectedVideo?.title || ''}
         youtubeId={selectedVideo?.youtubeId || ''}
       />
+
+      {profile?.role === 'admin' && (
+        <VideoFormDialog 
+          isOpen={showVideoForm}
+          onOpenChange={setShowVideoForm}
+          semesters={semesters ?? []}
+          subjects={subjects ?? []}
+        />
+      )}
+
       <PageHeader
         title="Video Lectures"
         description="Curated video content to supplement your learning."
-      />
+      >
+        {profile?.role === 'admin' && (
+          <Button onClick={() => setShowVideoForm(true)}>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            Add Video
+          </Button>
+        )}
+      </PageHeader>
       <div className="flex-1 overflow-auto">
         <div className="p-4 sm:p-6 lg:p-8">
             <div className="flex flex-col md:flex-row gap-4 mb-8">
