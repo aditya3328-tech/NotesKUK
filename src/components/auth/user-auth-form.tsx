@@ -133,17 +133,25 @@ export function UserAuthForm({
         const user = userCredential.user;
 
         await updateProfile(user, { displayName: signupData.username });
+        
+        const isHardcodedAdmin = signupData.email === 'adityash3328@gmail.com';
+        const userRole = isHardcodedAdmin ? 'admin' : 'student';
 
         const userDocRef = doc(firestore, 'users', user.uid);
         await setDoc(userDocRef, {
           id: user.uid,
           username: signupData.username,
           email: user.email,
-          role: 'student',
+          role: userRole,
           blocked: false,
           signupDate: serverTimestamp(),
           lastLogin: serverTimestamp(),
         });
+        
+        if (isHardcodedAdmin) {
+            const adminRoleRef = doc(firestore, 'roles_admin', user.uid);
+            await setDoc(adminRoleRef, { role: 'admin' });
+        }
 
         await sendEmailVerification(user);
         await signOut(auth); // Explicitly sign out the user
@@ -206,16 +214,22 @@ export function UserAuthForm({
       const userDocSnap = await getDoc(userDocRef);
 
       if (!userDocSnap.exists()) {
+        const isHardcodedAdmin = user.email === 'adityash3328@gmail.com';
+        const userRole = isHardcodedAdmin ? 'admin' : 'student';
         // New user via Google
         await setDoc(userDocRef, {
           id: user.uid,
-          username: user.displayName,
+          username: user.displayName || user.email?.split('@')[0] || 'User',
           email: user.email,
-          role: 'student',
+          role: userRole,
           blocked: false,
           signupDate: serverTimestamp(),
           lastLogin: serverTimestamp(),
         });
+        if (isHardcodedAdmin) {
+          const adminRoleRef = doc(firestore, 'roles_admin', user.uid);
+          await setDoc(adminRoleRef, { role: 'admin' });
+        }
       } else {
         // Existing user
         await updateDoc(userDocRef, {
