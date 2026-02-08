@@ -96,6 +96,7 @@ export default function ManageSyllabusPage() {
             <PageHeader
                 title="Manage Syllabus"
                 description="Add or update syllabus links for each subject."
+                imageUrl="https://images.unsplash.com/photo-1576495199011-eb94736d05d6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx1bml2ZXJzaXR5JTIwY2FtcHVzfGVufDB8fHx8MTc3MDM4MDY1NXww&ixlib=rb-4.1.0&q=80&w=1080"
             />
             <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
                 <div className="max-w-7xl mx-auto">
