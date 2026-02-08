@@ -38,7 +38,7 @@ const formSchema = z.object({
   title: z.string().min(5, { message: 'Title must be at least 5 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   subjectId: z.string({ required_error: 'Please select a subject.' }),
-  youtubeUrl: z.string().url({ message: 'Please enter a valid YouTube URL.' }).refine(url => getYouTubeId(url), { message: 'Invalid YouTube URL.' }),
+  youtubeUrl: z.string().url({ message: 'Please enter a valid YouTube URL.' }).refine(url => getYouTubeId(url), { message: 'Please use a valid YouTube embed URL (e.g., https://www.youtube.com/embed/VIDEO_ID).' }),
   duration: z.string().optional(),
   description: z.string().optional(),
 });
@@ -178,7 +178,7 @@ export function VideoFormDialog({
             <Label htmlFor="youtubeUrl">YouTube URL</Label>
             <div className="relative">
                 <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..." {...register('youtubeUrl')} className="pl-10" />
+                <Input id="youtubeUrl" placeholder="https://www.youtube.com/embed/..." {...register('youtubeUrl')} className="pl-10" />
             </div>
             {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
           </div>

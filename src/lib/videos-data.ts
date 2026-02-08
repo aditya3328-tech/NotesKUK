@@ -1,9 +1,8 @@
-
 'use client';
 
 export const getYouTubeId = (url: string): string | null => {
   if (!url) return null;
-  const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+  const regExp = /^https?:\/\/(?:www\.)?youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/;
   const match = url.match(regExp);
-  return (match && match[2] && match[2].length === 11) ? match[2] : null;
+  return (match && match[1]) ? match[1] : null;
 };
