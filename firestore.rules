@@ -7,13 +7,11 @@
  *
  * Data Structure: The data is organized into flat, top-level collections for each entity type
  * (`semesters`, `subjects`, `notes`, `videos`, `tests`, `users`). This de-normalized structure
- * simplifies rule logic and queries. A dedicated `/roles_admin` collection is used to manage
-*  admin privileges efficiently.
+ * simplifies rule logic and queries. Admin privileges are checked from the user's profile.
  *
  * Key Security Decisions:
- * - Admin Role Management: A user is considered an admin if a document with their UID exists
- *   in the `/roles_admin` collection. This `exists()` check is highly performant and secure,
- *   avoiding slower `get()` calls to user profile documents.
+ * - Admin Role Management: A user is considered an admin if their user profile document in the
+ *   `/users` collection has a `role` field set to `'admin'`.
  * - Public Content, Gated Writes: All educational content is publicly readable to support the
  *   student-facing application. All create, update, and delete operations are restricted to admins.
  * - User Data Privacy: Users can create and manage their own profiles. User listing is disabled
@@ -22,10 +20,9 @@
  * - User Self-Promotion Prevention: Rules explicitly prevent a user from assigning themselves
  *   the 'admin' role or modifying their 'blocked' status when creating or updating their own profile.
  *
- * Denormalization for Authorization: The `/roles_admin/{userId}` collection is the primary example
- * of denormalization. Instead of storing a `role` field on a user document and using a costly `get()`
- * call to check it, we denormalize the admin status into a separate collection. This allows for a
- * fast, simple, and secure `exists()` check from any other rule in the system.
+ * Denormalization for Authorization: The `/roles_admin/{userId}` collection is a secondary, optional
+ * way to grant admin rights. While checking the user profile's `role` field requires a `get()` operation,
+ * it simplifies user management. For higher-traffic apps, using the `exists()` check on `/roles_admin` is more performant.
  *
  * Structural Segregation: Each core data type (Semesters, Subjects, etc.) is in its own
  * top-level collection. This separation ensures that security rules are simple and scoped
@@ -48,11 +45,14 @@ service cloud.firestore {
 
     /**
      * Checks if the user has admin privileges.
-     * This is the core of the security model. An admin is defined by the existence
-     * of a document in the /roles_admin collection with their UID.
+     * This is the core of the security model. An admin is defined either by the
+     * existence of a document in the /roles_admin collection with their UID,
+     * or by having a `role` property set to 'admin' in their user profile document.
+     * The `exists()` check is more performant, but checking the user profile simplifies role management.
      */
     function isAdmin() {
-      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+      return exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     /**
