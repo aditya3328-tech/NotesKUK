@@ -136,6 +136,7 @@ export function UserAuthForm({
         });
 
         await sendEmailVerification(user);
+        await signOut(auth); // Explicitly sign out the user
 
         toast({
           title: 'Account Created!',
@@ -144,6 +145,7 @@ export function UserAuthForm({
         });
         router.push('/login');
       } catch (error: any) {
+        console.error("Signup Error: ", error); // Add console.error for logging
         handleAuthError(error);
       } finally {
         setIsLoading(false);
@@ -177,6 +179,7 @@ export function UserAuthForm({
 
         handleAuthSuccess();
       } catch (error: any) {
+        console.error("Login Error: ", error); // Add console.error for logging
         handleAuthError(error);
       } finally {
         setIsLoading(false);
@@ -214,6 +217,7 @@ export function UserAuthForm({
 
       handleAuthSuccess();
     } catch (error: any) {
+      console.error("Google Sign-In Error: ", error); // Add console.error for logging
       handleAuthError(error);
     } finally {
       setIsLoading(false);
