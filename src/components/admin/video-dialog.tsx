@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -38,7 +38,7 @@ const formSchema = z.object({
   title: z.string().min(5, { message: 'Title must be at least 5 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   subjectId: z.string({ required_error: 'Please select a subject.' }),
-  youtubeUrl: z.string().url({ message: 'Please enter a valid YouTube URL.' }).refine(url => getYouTubeId(url), { message: 'Please use a valid YouTube embed URL (e.g., https://www.youtube.com/embed/VIDEO_ID).' }),
+  youtubeUrl: z.string().refine(url => !!getYouTubeId(url), { message: 'Please enter a valid YouTube URL or embed code.' }),
   duration: z.string().optional(),
   description: z.string().optional(),
 });
@@ -75,7 +75,7 @@ export function VideoFormDialog({
   
   const selectedSemesterId = watch('semesterId');
   const youtubeUrl = watch('youtubeUrl');
-  const youtubeId = getYouTubeId(youtubeUrl);
+  const youtubeId = useMemo(() => getYouTubeId(youtubeUrl), [youtubeUrl]);
   const thumbnailUrl = youtubeId ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` : null;
 
   const [filteredSubjects, setFilteredSubjects] = useState<Subject[]>([]);
@@ -112,9 +112,9 @@ export function VideoFormDialog({
   const onSubmit = async (data: FormData) => {
     if (!firestore) return;
     
-    const youtubeId = getYouTubeId(data.youtubeUrl);
-    if (!youtubeId) {
-        toast({ title: "Error", description: "Invalid YouTube URL provided.", variant: "destructive" });
+    const extractedYoutubeId = getYouTubeId(data.youtubeUrl);
+    if (!extractedYoutubeId) {
+        toast({ title: "Error", description: "Invalid YouTube URL or embed code provided.", variant: "destructive" });
         return;
     }
     
@@ -123,8 +123,8 @@ export function VideoFormDialog({
       semesterId: data.semesterId,
       subjectId: data.subjectId,
       youtubeUrl: data.youtubeUrl,
-      youtubeId: youtubeId,
-      thumbnailUrl: `https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`,
+      youtubeId: extractedYoutubeId,
+      thumbnailUrl: `https://img.youtube.com/vi/${extractedYoutubeId}/maxresdefault.jpg`,
       duration: data.duration ?? '',
       description: data.description ?? '',
     };
@@ -175,10 +175,10 @@ export function VideoFormDialog({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           
           <div className="space-y-2">
-            <Label htmlFor="youtubeUrl">YouTube URL</Label>
+            <Label htmlFor="youtubeUrl">YouTube URL or Embed Code</Label>
             <div className="relative">
                 <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input id="youtubeUrl" placeholder="https://www.youtube.com/embed/..." {...register('youtubeUrl')} className="pl-10" />
+                <Input id="youtubeUrl" placeholder="Paste your YouTube link or embed code here" {...register('youtubeUrl')} className="pl-10" />
             </div>
             {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
           </div>

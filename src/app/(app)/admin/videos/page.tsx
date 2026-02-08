@@ -26,7 +26,7 @@ const formSchema = z.object({
   title: z.string().min(5, { message: 'Title must be at least 5 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   subjectId: z.string({ required_error: 'Please select a subject.' }),
-  youtubeUrl: z.string().url({ message: 'Please enter a valid YouTube URL.' }).refine(url => getYouTubeId(url), { message: 'Please use a valid YouTube embed URL (e.g., https://www.youtube.com/embed/VIDEO_ID).' }),
+  youtubeUrl: z.string().refine(url => !!getYouTubeId(url), { message: 'Please enter a valid YouTube URL or embed code.' }),
   duration: z.string().optional(),
   description: z.string().optional(),
 });
@@ -59,7 +59,7 @@ export default function ManageVideosPage() {
   });
 
   const youtubeUrl = watch('youtubeUrl');
-  const youtubeId = getYouTubeId(youtubeUrl);
+  const youtubeId = useMemo(() => getYouTubeId(youtubeUrl), [youtubeUrl]);
   const thumbnailUrl = youtubeId ? `https://img.youtube.com/vi/${youtubeId}/mqdefault.jpg` : null;
 
   const videosQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'videos'), orderBy('createdAt', 'desc')) : null), [firestore]);
@@ -107,9 +107,9 @@ export default function ManageVideosPage() {
   const onSubmit = async (data: FormData) => {
     if (!firestore) return;
     
-    const youtubeId = getYouTubeId(data.youtubeUrl);
-    if (!youtubeId) {
-        toast({ title: "Error", description: "Invalid YouTube URL provided.", variant: "destructive" });
+    const extractedYoutubeId = getYouTubeId(data.youtubeUrl);
+    if (!extractedYoutubeId) {
+        toast({ title: "Error", description: "Invalid YouTube URL or embed code provided.", variant: "destructive" });
         return;
     }
     
@@ -118,8 +118,8 @@ export default function ManageVideosPage() {
       semesterId: data.semesterId,
       subjectId: data.subjectId,
       youtubeUrl: data.youtubeUrl,
-      youtubeId: youtubeId,
-      thumbnailUrl: `https://img.youtube.com/vi/${youtubeId}/maxresdefault.jpg`,
+      youtubeId: extractedYoutubeId,
+      thumbnailUrl: `https://img.youtube.com/vi/${extractedYoutubeId}/maxresdefault.jpg`,
       duration: data.duration ?? '',
       description: data.description ?? '',
     };
@@ -269,7 +269,7 @@ export default function ManageVideosPage() {
                             <Label htmlFor="youtubeUrl">YouTube URL</Label>
                             <div className="relative">
                                 <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input id="youtubeUrl" placeholder="https://www.youtube.com/embed/..." {...register('youtubeUrl')} className="pl-10" />
+                                <Input id="youtubeUrl" placeholder="YouTube URL or embed code" {...register('youtubeUrl')} className="pl-10" />
                             </div>
                             {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
                         </div>
@@ -289,7 +289,7 @@ export default function ManageVideosPage() {
                         {thumbnailUrl ? (
                             <Image src={thumbnailUrl} alt="YouTube Thumbnail Preview" width={480} height={270} className="w-full h-full object-cover"/>
                         ) : (
-                            <p className="text-muted-foreground text-sm text-center px-4">Paste a valid YouTube URL to see a preview</p>
+                            <p className="text-muted-foreground text-sm text-center px-4">Paste a valid YouTube URL or embed code to see a preview</p>
                         )}
                         </div>
                         {youtubeId && <p className="text-xs text-muted-foreground pt-2">Video ID: {youtubeId}</p>}

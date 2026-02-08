@@ -26,7 +26,7 @@ const formSchema = z.object({
   notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
   youtubeUrl: z.string().optional().or(z.literal('')).refine(
     (url) => !url || !!getYouTubeId(url), { 
-      message: 'Please use a valid YouTube embed URL (e.g., https://www.youtube.com/embed/VIDEO_ID).' 
+      message: 'Please enter a valid YouTube URL or embed code.' 
     }
   ),
 });
@@ -228,7 +228,7 @@ export default function SubjectsPage() {
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="youtubeUrl" className="text-sm font-normal text-muted-foreground">YouTube URL</Label>
-                                <Input id="youtubeUrl" placeholder="https://www.youtube.com/embed/..." {...register('youtubeUrl')} />
+                                <Input id="youtubeUrl" placeholder="YouTube URL or embed code" {...register('youtubeUrl')} />
                                 {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
                             </div>
                         </div>
