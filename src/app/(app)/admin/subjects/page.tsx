@@ -23,8 +23,6 @@ const formSchema = z.object({
   name: z.string().min(3, { message: 'Subject name must be at least 3 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
-  pyqUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
-  syllabusUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
   practicalUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
 });
 type FormData = z.infer<typeof formSchema>;
@@ -51,8 +49,6 @@ export default function SubjectsPage() {
         name: '',
         semesterId: undefined,
         notesUrl: '',
-        pyqUrl: '',
-        syllabusUrl: '',
         practicalUrl: '',
     }
   });
@@ -63,8 +59,6 @@ export default function SubjectsPage() {
         name: selectedSubject.name, 
         semesterId: selectedSubject.semesterId,
         notesUrl: selectedSubject.notesUrl || '',
-        pyqUrl: selectedSubject.pyqUrl || '',
-        syllabusUrl: selectedSubject.syllabusUrl || '',
         practicalUrl: selectedSubject.practicalUrl || '',
        });
     } else {
@@ -72,8 +66,6 @@ export default function SubjectsPage() {
         name: '', 
         semesterId: undefined,
         notesUrl: '',
-        pyqUrl: '',
-        syllabusUrl: '',
         practicalUrl: '',
       });
     }
@@ -230,16 +222,6 @@ export default function SubjectsPage() {
                                 {errors.notesUrl && <p className="text-sm text-destructive">{errors.notesUrl.message}</p>}
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="pyqUrl" className="text-sm font-normal text-muted-foreground">PYQs URL</Label>
-                                <Input id="pyqUrl" placeholder="https://..." {...register('pyqUrl')} />
-                                {errors.pyqUrl && <p className="text-sm text-destructive">{errors.pyqUrl.message}</p>}
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="syllabusUrl" className="text-sm font-normal text-muted-foreground">Syllabus URL</Label>
-                                <Input id="syllabusUrl" placeholder="https://..." {...register('syllabusUrl')} />
-                                {errors.syllabusUrl && <p className="text-sm text-destructive">{errors.syllabusUrl.message}</p>}
-                            </div>
-                            <div className="space-y-2">
                                 <Label htmlFor="practicalUrl" className="text-sm font-normal text-muted-foreground">Practicals URL</Label>
                                 <Input id="practicalUrl" placeholder="https://..." {...register('practicalUrl')} />
                                 {errors.practicalUrl && <p className="text-sm text-destructive">{errors.practicalUrl.message}</p>}
@@ -276,11 +258,9 @@ export default function SubjectsPage() {
                     <CardContent>
                         <ul className="text-sm text-muted-foreground list-disc pl-5 mt-2 space-y-1">
                             {subject.notesUrl && <li><a href={subject.notesUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Notes</a></li>}
-                            {subject.pyqUrl && <li><a href={subject.pyqUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">PYQs</a></li>}
-                            {subject.syllabusUrl && <li><a href={subject.syllabusUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Syllabus</a></li>}
                             {subject.practicalUrl && <li><a href={subject.practicalUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Practicals</a></li>}
                         </ul>
-                        {!(subject.notesUrl || subject.pyqUrl || subject.syllabusUrl || subject.practicalUrl) && (
+                        {!(subject.notesUrl || subject.practicalUrl) && (
                             <p className="text-sm text-muted-foreground mt-2">No links attached.</p>
                         )}
                     <div className="flex justify-end gap-2 pt-2">

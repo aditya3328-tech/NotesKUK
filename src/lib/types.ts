@@ -20,8 +20,6 @@ export type Subject = {
   name: string;
   semesterId: string;
   notesUrl?: string;
-  pyqUrl?: string;
-  syllabusUrl?: string;
   practicalUrl?: string;
 };
 

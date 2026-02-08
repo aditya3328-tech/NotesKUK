@@ -43,16 +43,6 @@
           "description": "URL of the notes document (Google Drive link).",
           "format": "uri"
         },
-        "pyqUrl": {
-          "type": "string",
-          "description": "URL of the previous year question paper document (Google Drive link).",
-          "format": "uri"
-        },
-        "syllabusUrl": {
-          "type": "string",
-          "description": "URL of the syllabus document (Google Drive link).",
-          "format": "uri"
-        },
         "practicalUrl": {
           "type": "string",
           "description": "URL of the practical document (Google Drive link).",
