@@ -1,12 +1,13 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Semester } from '@/lib/types';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, Plus } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SemesterFormDialog } from '@/components/admin/semester-dialog';
 import { DeleteDialog } from '@/components/admin/delete-dialog';
@@ -89,23 +90,30 @@ export default function SemestersPage() {
         {isLoading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {[...Array(8)].map((_, i) => (
-              <Skeleton key={i} className="h-24 w-full" />
+              <Skeleton key={i} className="h-36 w-full" />
             ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {semesters?.map((semester) => (
-              <Card key={semester.id}>
+              <Card key={semester.id} className="flex flex-col">
                 <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle className="text-lg">{semester.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="flex justify-end gap-2">
-                   <Button variant="ghost" size="icon" onClick={() => handleEdit(semester)}>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" onClick={() => handleEdit(semester)}>
                         <Edit className="h-4 w-4" />
-                   </Button>
-                   <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(semester)}>
+                    </Button>
+                    <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(semester)}>
                         <Trash2 className="h-4 w-4" />
-                   </Button>
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex-grow flex items-end pt-4">
+                    <Button asChild className="w-full" variant="secondary">
+                        <Link href="/admin/subjects">
+                            <Plus className="h-4 w-4 mr-2" /> Add Subject
+                        </Link>
+                    </Button>
                 </CardContent>
               </Card>
             ))}
