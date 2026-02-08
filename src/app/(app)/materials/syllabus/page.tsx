@@ -1,11 +1,10 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { BookCopy, FileText, PlusCircle } from 'lucide-react';
+import { BookCopy, FileText } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { LoginDialog } from '@/components/auth/login-dialog';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
@@ -15,7 +14,7 @@ import { Semester, Subject } from '@/lib/types';
 import { Card, CardContent } from '@/components/ui/card';
 
 export default function SyllabusPage() {
-  const { user, loading: authLoading, profile } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
   const firestore = useFirestore();
 
@@ -60,16 +59,7 @@ export default function SyllabusPage() {
       <PageHeader
         title="Syllabus"
         description="Download the official syllabus for all subjects."
-      >
-        {profile?.role === 'admin' && (
-          <Button asChild>
-            <Link href="/admin/subjects">
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Syllabus
-            </Link>
-          </Button>
-        )}
-      </PageHeader>
+      />
       <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">
           {isLoading ? (
