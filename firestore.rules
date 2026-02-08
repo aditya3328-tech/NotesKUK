@@ -211,19 +211,10 @@ service cloud.firestore {
      * @description Manages the list of administrators. Only existing admins can add or remove
      *              other admins. This collection is the source of truth for the `isAdmin()` function.
      * @path        /roles_admin/{userId}
-     * @allow       (create) An admin can create a document to grant another user admin rights.
-     * @allow       (list) An admin can view the list of all other admins.
-     * @deny        (create) A non-admin user cannot create a document to make themselves an admin.
-     * @deny        (get) A non-admin user cannot check if another user is an admin.
-     * @principle   Centralized and secure management of privileged roles.
-     */
-    match /roles_admin/{userId} {
-      allow get, list: if isAdmin();
-      allow create: if isAdmin();
-      allow update: if false; // This collection is existence-based; updates are not needed.
-      allow delete: if isAdmin() && isExistingDoc();
+     * @allow       (get) list: if isAdmin();
+     * @allow       create: if isAdmin();
+     * @allow       update: if false; // This collection is existence-based; updates are not needed.
+     * @allow       delete: if isAdmin() && isExistingDoc();
     }
   }
 }
-
-    

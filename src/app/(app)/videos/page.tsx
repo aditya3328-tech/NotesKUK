@@ -12,20 +12,29 @@ import { Search, Play, Clock } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { LoginDialog } from '@/components/auth/login-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { videosData, type Video } from '@/lib/videos-data';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
+import { collection, query, orderBy } from 'firebase/firestore';
+import { Video, Subject } from '@/lib/types';
 
 export default function VideosPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const { user, loading: authLoading } = useAuth();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
 
-  const isLoading = authLoading;
+  const firestore = useFirestore();
+  const videosQuery = useMemoFirebase(() => (firestore ? query(collection(firestore, 'videos'), orderBy('createdAt', 'desc')) : null), [firestore]);
+  const { data: videos, isLoading: videosLoading } = useCollection<Video>(videosQuery);
+  const subjectsQuery = useMemoFirebase(() => (firestore ? collection(firestore, 'subjects') : null), [firestore]);
+  const { data: subjects, isLoading: subjectsLoading } = useCollection<Subject>(subjectsQuery);
+  const subjectMap = useMemo(() => subjects ? new Map(subjects.map(s => [s.id, s.name])) : new Map(), [subjects]);
+
+  const isLoading = authLoading || videosLoading || subjectsLoading;
 
   const filteredVideos = useMemo(() => {
-    return videosData.filter(video => {
+    return videos?.filter(video => {
       return video.title.toLowerCase().includes(searchTerm.toLowerCase());
-    });
-  }, [searchTerm]);
+    }) ?? [];
+  }, [videos, searchTerm]);
 
   const handleVideoClick = (e: React.MouseEvent) => {
     if (!user) {
@@ -99,7 +108,7 @@ export default function VideosPage() {
                               </CardHeader>
                               <CardContent className="p-4 flex-grow flex flex-col bg-card">
                                   <div className="flex justify-between items-center mb-3">
-                                      <Badge variant="secondary" className="w-fit">{video.subjectName}</Badge>
+                                      <Badge variant="secondary" className="w-fit">{subjectMap.get(video.subjectId) ?? 'N/A'}</Badge>
                                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                           <Clock className="h-3 w-3" />
                                           <span>{video.duration}</span>
