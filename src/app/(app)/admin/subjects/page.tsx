@@ -18,12 +18,17 @@ import { DeleteDialog } from '@/components/admin/delete-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
+import { getYouTubeId } from '@/lib/videos-data';
 
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Subject name must be at least 3 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
   notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
-  youtubeUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  youtubeUrl: z.string().optional().or(z.literal('')).refine(
+    (url) => !url || !!getYouTubeId(url), { 
+      message: 'Please enter a valid YouTube URL (e.g., watch or embed link).' 
+    }
+  ),
 });
 type FormData = z.infer<typeof formSchema>;
 
