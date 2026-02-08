@@ -31,7 +31,11 @@ export type Video = {
   semesterId: string;
   subjectId: string;
   youtubeUrl: string;
-  duration: string;
+  youtubeId: string;
+  thumbnailUrl: string;
+  duration?: string;
+  description?: string;
+  createdAt: any;
 };
 
 export type Test = {
@@ -52,5 +56,3 @@ export type Question = {
   option4: string;
   correctAnswer: 'option1' | 'option2' | 'option3' | 'option4';
 };
-
-    

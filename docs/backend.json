@@ -92,9 +92,26 @@
           "description": "URL of the YouTube video.",
           "format": "uri"
         },
+        "youtubeId": {
+          "type": "string",
+          "description": "The unique ID of the YouTube video, extracted from the URL."
+        },
+        "thumbnailUrl": {
+          "type": "string",
+          "description": "Auto-generated URL for the video thumbnail image.",
+          "format": "uri"
+        },
         "duration": {
           "type": "string",
           "description": "Duration of the video (e.g., '10:30')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief summary of the video's content."
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Timestamp of when the video was added. Should be a server-generated timestamp."
         }
       },
       "required": [
@@ -103,7 +120,9 @@
         "semesterId",
         "subjectId",
         "youtubeUrl",
-        "duration"
+        "youtubeId",
+        "thumbnailUrl",
+        "createdAt"
       ]
     },
     "Test": {
@@ -366,5 +385,3 @@
     "reasoning": "The Firestore data structure is designed to support the StudyLoops Admin CMS application, focusing on managing study content (semesters, subjects, videos, quizzes, and users). The design prioritizes authorization independence, clarity, and security. Here's a breakdown:\n\n1.  **Authorization Independence:** The primary authorization mechanism is based on user roles, specifically the 'admin' role. The existence of a document in `/roles_admin/{uid}` grants admin privileges. This avoids complex hierarchical `get()` calls in security rules.\n\n2.  **Structural Segregation:** Different data types are stored in separate collections (e.g., `semesters`, `subjects`, `videos`, `tests`, `users`), each with distinct security needs. This segregation simplifies security rules by ensuring that all documents within a collection share the same access requirements. Study material links (notes, PYQs, etc.) have been consolidated into the `subjects` collection to simplify admin content management, removing the need for a separate `notes` collection.\n\n3.  **Access Modeling:**\n    *   **Admin Roles:** The `/roles_admin/{uid}` collection is used to define admin users. The existence of a document for a user ID in this collection implies admin access.\n    *   **User Data:** User profiles are stored in `/users/{uid}`.  This path-based ownership ensures only the user (or an admin) can modify their data.\n    *   **Content Management:** Semesters, Subjects, Videos, and Tests are stored in separate top-level collections. Relationships between these entities are managed through `semesterId` and `subjectId` fields, enforcing a clear hierarchy without requiring complex authorization checks during reads.\n\n4.  **QAPs (Rules are not Filters):** The structure supports secure `list` operations by clearly defining admin roles and segregating student-accessible content. Security rules can easily enforce read access for all users (students) while restricting write access to admins only, based on their presence in `/roles_admin/{uid}`.\n\n5.  **Invariants:** The structure facilitates maintaining data integrity. For example, enforcing that only admins can create/update/delete semesters, subjects, videos, etc., is straightforward with the `/roles_admin/{uid}` check in security rules.\n\n6. **Denormalization:** Study material URLs are denormalized into the `subjects` collection. This simplifies the admin workflow by allowing all subject-related information to be managed in one place, and it improves read performance for the student-facing app as it only needs to query one collection (`subjects`) to get all the material links. The `/roles_admin/{uid}` collection is another example of denormalization that relies on **Existence over Content**, meaning we only need to check if a document exists instead of reading its content to verify admin status."
   }
 }
-
-    

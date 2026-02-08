@@ -26,12 +26,12 @@ import { useAuth } from '@/hooks/use-auth';
 import { Separator } from '../ui/separator';
 
 const navItems = [
-  { href: '/', label: 'Home', icon: Home },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/materials', label: 'Material', icon: BookOpen },
   { href: '/notes', label: 'Notes', icon: FileText },
   { href: '/videos', label: 'Videos', icon: PlayCircle },
   { href: '/tests', label: 'Test', icon: ClipboardList },
-  { href: '/settings', label: 'Profile', icon: User },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const adminNavItems = [
@@ -48,14 +48,15 @@ export function AppSidebar() {
   const { profile } = useAuth();
 
   const isNavItemActive = (href: string) => {
-    if (href === '/') return pathname === href;
-    return pathname.startsWith(href);
+    // Exact match for dashboard, partial for others
+    if (href === '/dashboard') return pathname === href;
+    return pathname.startsWith(href) && href !== '/';
   }
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
       <div className="border-b p-4">
-        <Logo />
+        <Link href="/dashboard"><Logo /></Link>
       </div>
       <nav className="flex-1 space-y-1 p-2">
         <p className="px-2 py-1 text-xs font-semibold text-muted-foreground/80">Student</p>
@@ -92,8 +93,14 @@ export function AppSidebar() {
           </>
         )}
       </nav>
-      <div className="mt-auto border-t p-4">
-        <UserButton />
+      <div className="mt-auto border-t p-4 flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+            <UserButton />
+            <div className="flex flex-col">
+                <p className="text-sm font-medium leading-none">{profile?.displayName}</p>
+                <p className="text-xs leading-none text-muted-foreground">{profile?.email}</p>
+            </div>
+        </div>
       </div>
     </div>
   );
@@ -101,10 +108,10 @@ export function AppSidebar() {
 
   return (
     <>
-      <aside className="fixed inset-y-0 left-0 z-10 hidden w-64 flex-col border-r bg-background md:flex">
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r bg-background md:flex">
         {sidebarContent}
       </aside>
-      <header className="md:hidden sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6 z-10">
+      <header className="md:hidden sticky top-0 flex h-16 items-center gap-4 border-b bg-background px-4 sm:px-6 z-50">
          <Sheet>
             <SheetTrigger asChild>
               <Button size="icon" variant="outline">
@@ -117,12 +124,10 @@ export function AppSidebar() {
             </SheetContent>
           </Sheet>
           <div className="flex-1">
-             <Logo />
+             <Link href="/dashboard"><Logo /></Link>
           </div>
           <UserButton/>
       </header>
     </>
   );
 }
-
-    
