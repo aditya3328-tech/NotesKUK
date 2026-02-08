@@ -125,7 +125,7 @@ service cloud.firestore {
 
     /**
      * @description Allows public read access for all users (students) and restricts all
-     *              write operations to administrators.
+     *              write operations to administrators. This collection now contains note URLs.
      * @path        /subjects/{subjectId}
      * @allow       (list) Any user, signed in or not, can list all subjects.
      * @allow       (update) An authenticated admin can update an existing subject document.
@@ -133,21 +133,6 @@ service cloud.firestore {
      * @principle   Public read access for content, with centralized admin control for writes.
      */
     match /subjects/{subjectId} {
-      allow get, list: if true;
-      allow create: if isAdmin();
-      allow update, delete: if isAdmin() && isExistingDoc();
-    }
-
-    /**
-     * @description Allows public read access for all users (students) and restricts all
-     *              write operations to administrators.
-     * @path        /notes/{noteId}
-     * @allow       (get) Any user, signed in or not, can read a note document.
-     * @allow       (create) An authenticated admin can create a new note document.
-     * @deny        (update) A non-admin user cannot update a note document.
-     * @principle   Public read access for content, with centralized admin control for writes.
-     */
-    match /notes/{noteId} {
       allow get, list: if true;
       allow create: if isAdmin();
       allow update, delete: if isAdmin() && isExistingDoc();
@@ -240,3 +225,5 @@ service cloud.firestore {
     }
   }
 }
+
+    

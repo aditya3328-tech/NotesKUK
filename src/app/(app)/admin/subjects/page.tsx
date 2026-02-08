@@ -92,7 +92,7 @@ export default function SubjectsPage() {
       />
       <PageHeader
         title="Manage Subjects"
-        description="Create, edit, and delete course subjects."
+        description="Create, edit, and delete course subjects and their notes."
       >
         <Button onClick={() => setIsFormOpen(true)}>
           <PlusCircle className="mr-2 h-4 w-4" />
@@ -101,26 +101,37 @@ export default function SubjectsPage() {
       </PageHeader>
       <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
         {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, i) => (
-              <Skeleton key={i} className="h-32 w-full" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, i) => (
+              <Skeleton key={i} className="h-48 w-full" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {subjects?.map((subject) => (
               <Card key={subject.id}>
                 <CardHeader>
                   <CardTitle className="text-lg">{subject.name}</CardTitle>
                   <CardDescription>{semesterMap.get(subject.semesterId) ?? 'Unknown Semester'}</CardDescription>
                 </CardHeader>
-                <CardContent className="flex justify-end gap-2">
-                   <Button variant="ghost" size="icon" onClick={() => handleEdit(subject)}>
-                        <Edit className="h-4 w-4" />
-                   </Button>
-                   <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(subject)}>
-                        <Trash2 className="h-4 w-4" />
-                   </Button>
+                <CardContent>
+                    <ul className="text-sm text-muted-foreground list-disc pl-5 mt-2 space-y-1">
+                        {subject.notesUrl && <li><a href={subject.notesUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Notes</a></li>}
+                        {subject.pyqUrl && <li><a href={subject.pyqUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">PYQs</a></li>}
+                        {subject.syllabusUrl && <li><a href={subject.syllabusUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Syllabus</a></li>}
+                        {subject.practicalUrl && <li><a href={subject.practicalUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Practicals</a></li>}
+                    </ul>
+                    {!(subject.notesUrl || subject.pyqUrl || subject.syllabusUrl || subject.practicalUrl) && (
+                        <p className="text-sm text-muted-foreground mt-2">No links attached.</p>
+                    )}
+                  <div className="flex justify-end gap-2 pt-2">
+                     <Button variant="ghost" size="icon" onClick={() => handleEdit(subject)}>
+                          <Edit className="h-4 w-4" />
+                     </Button>
+                     <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={() => handleDelete(subject)}>
+                          <Trash2 className="h-4 w-4" />
+                     </Button>
+                  </div>
                 </CardContent>
               </Card>
             ))}
@@ -136,3 +147,5 @@ export default function SubjectsPage() {
     </>
   );
 }
+
+    

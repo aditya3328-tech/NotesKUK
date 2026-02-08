@@ -16,6 +16,7 @@ import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy } from 'firebase/firestore';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Semester, Subject } from '@/lib/types';
 
 export default function NotesPage() {
   const { user, loading: authLoading } = useAuth();
@@ -23,30 +24,19 @@ export default function NotesPage() {
   const firestore = useFirestore();
 
   const semestersQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'semesters'), orderBy('name')) : null, [firestore]);
-  const { data: semesters, isLoading: semestersLoading } = useCollection(semestersQuery);
+  const { data: semesters, isLoading: semestersLoading } = useCollection<Semester>(semestersQuery);
 
-  const subjectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'subjects') : null, [firestore]);
-  const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
+  const subjectsQuery = useMemoFirebase(() => firestore ? query(collection(firestore, 'subjects')) : null, [firestore]);
+  const { data: subjects, isLoading: subjectsLoading } = useCollection<Subject>(subjectsQuery);
 
-  const notesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'notes') : null, [firestore]);
-  const { data: notes, isLoading: notesLoading } = useCollection(notesQuery);
+  const isLoading = authLoading || semestersLoading || subjectsLoading;
 
-  const isLoading = authLoading || semestersLoading || subjectsLoading || notesLoading;
-
-  const semesterNotes = useMemo(() => {
-    if (!semesters || !subjects || !notes) return [];
+  const semesterContent = useMemo(() => {
+    if (!semesters || !subjects) return [];
 
     return semesters.map(semester => {
         const semesterSubjects = subjects
-            .filter(subject => subject.semesterId === semester.id)
-            .map(subject => {
-                const subjectNote = notes.find(note => note.subjectId === subject.id);
-                return {
-                    id: subject.id,
-                    title: subject.name,
-                    note: subjectNote,
-                };
-            });
+            .filter(subject => subject.semesterId === semester.id);
 
         const semesterName = semester.name;
         const semesterNumberMatch = semesterName.match(/\d+/);
@@ -59,7 +49,7 @@ export default function NotesPage() {
             subjects: semesterSubjects,
         };
     }).sort((a, b) => a.semester - b.semester);
-  }, [semesters, subjects, notes]);
+  }, [semesters, subjects]);
 
   const handleOpenNote = (noteUrl: string) => {
     if (user) {
@@ -93,7 +83,7 @@ export default function NotesPage() {
              </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-              {semesterNotes.map((semester) => (
+              {semesterContent.map((semester) => (
                 <Card key={semester.id} className="flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-4">
@@ -112,7 +102,7 @@ export default function NotesPage() {
                         >
                           <div className="flex items-center gap-3 overflow-hidden">
                             <FileText className="h-5 w-5 text-muted-foreground flex-shrink-0" />
-                            <span className="font-medium text-sm truncate" title={subject.title}>{subject.title}</span>
+                            <span className="font-medium text-sm truncate" title={subject.name}>{subject.name}</span>
                           </div>
                           <Popover>
                             <PopoverTrigger asChild>
@@ -125,19 +115,19 @@ export default function NotesPage() {
                             </PopoverTrigger>
                             <PopoverContent className="w-48 p-2">
                                 <div className="grid gap-1">
-                                    {subject.note?.notesUrl ? (
-                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.note.notesUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Notes</Button>
+                                    {subject.notesUrl ? (
+                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.notesUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Notes</Button>
                                     ) : null}
-                                    {subject.note?.pyqUrl ? (
-                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.note.pyqUrl)}><LinkIcon className="h-4 w-4 mr-2"/>PYQs</Button>
+                                    {subject.pyqUrl ? (
+                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.pyqUrl)}><LinkIcon className="h-4 w-4 mr-2"/>PYQs</Button>
                                     ) : null}
-                                    {subject.note?.syllabusUrl ? (
-                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.note.syllabusUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Syllabus</Button>
+                                    {subject.syllabusUrl ? (
+                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.syllabusUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Syllabus</Button>
                                     ) : null}
-                                    {subject.note?.practicalUrl ? (
-                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.note.practicalUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Practicals</Button>
+                                    {subject.practicalUrl ? (
+                                        <Button variant="ghost" className="p-2 h-auto justify-start text-sm" onClick={() => handleOpenNote(subject.practicalUrl)}><LinkIcon className="h-4 w-4 mr-2"/>Practicals</Button>
                                     ) : null}
-                                    {!(subject.note?.notesUrl || subject.note?.pyqUrl || subject.note?.syllabusUrl || subject.note?.practicalUrl) && (
+                                    {!(subject.notesUrl || subject.pyqUrl || subject.syllabusUrl || subject.practicalUrl) && (
                                         <p className="p-2 text-xs text-muted-foreground text-center">No links available.</p>
                                     )}
                                 </div>
@@ -156,3 +146,5 @@ export default function NotesPage() {
     </>
   );
 }
+
+    

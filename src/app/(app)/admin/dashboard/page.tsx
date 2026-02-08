@@ -3,7 +3,7 @@ import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
-import { BookOpen, FileText, PlayCircle, NotebookText } from 'lucide-react';
+import { BookOpen, PlayCircle, NotebookText } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminDashboardPage() {
@@ -11,20 +11,17 @@ export default function AdminDashboardPage() {
 
   const semestersQuery = useMemoFirebase(() => firestore ? collection(firestore, 'semesters') : null, [firestore]);
   const subjectsQuery = useMemoFirebase(() => firestore ? collection(firestore, 'subjects') : null, [firestore]);
-  const notesQuery = useMemoFirebase(() => firestore ? collection(firestore, 'notes') : null, [firestore]);
   const videosQuery = useMemoFirebase(() => firestore ? collection(firestore, 'videos') : null, [firestore]);
 
   const { data: semesters, isLoading: semestersLoading } = useCollection(semestersQuery);
   const { data: subjects, isLoading: subjectsLoading } = useCollection(subjectsQuery);
-  const { data: notes, isLoading: notesLoading } = useCollection(notesQuery);
   const { data: videos, isLoading: videosLoading } = useCollection(videosQuery);
 
-  const isLoading = semestersLoading || subjectsLoading || notesLoading || videosLoading;
+  const isLoading = semestersLoading || subjectsLoading || videosLoading;
 
   const stats = [
     { title: 'Total Semesters', value: semesters?.length ?? 0, icon: BookOpen },
     { title: 'Total Subjects', value: subjects?.length ?? 0, icon: NotebookText },
-    { title: 'Total Notes', value: notes?.length ?? 0, icon: FileText },
     { title: 'Total Videos', value: videos?.length ?? 0, icon: PlayCircle },
   ];
 
@@ -37,7 +34,7 @@ export default function AdminDashboardPage() {
       <div className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {isLoading
-            ? [...Array(4)].map((_, i) => (
+            ? [...Array(3)].map((_, i) => (
                 <Card key={i}>
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <Skeleton className="h-5 w-24" />
@@ -88,3 +85,5 @@ export default function AdminDashboardPage() {
     </>
   );
 }
+
+    

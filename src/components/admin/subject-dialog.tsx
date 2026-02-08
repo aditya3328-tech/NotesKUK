@@ -32,6 +32,10 @@ interface SubjectFormDialogProps {
 const formSchema = z.object({
   name: z.string().min(3, { message: 'Subject name must be at least 3 characters.' }),
   semesterId: z.string({ required_error: 'Please select a semester.' }),
+  notesUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  pyqUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  syllabusUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  practicalUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
 });
 type FormData = z.infer<typeof formSchema>;
 
@@ -53,23 +57,43 @@ export function SubjectFormDialog({
     formState: { errors, isSubmitting },
   } = useForm<FormData>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      notesUrl: '',
+      pyqUrl: '',
+      syllabusUrl: '',
+      practicalUrl: '',
+    }
   });
 
   useEffect(() => {
     if (subject) {
-      reset({ name: subject.name, semesterId: subject.semesterId });
+      reset({ 
+        name: subject.name, 
+        semesterId: subject.semesterId,
+        notesUrl: subject.notesUrl || '',
+        pyqUrl: subject.pyqUrl || '',
+        syllabusUrl: subject.syllabusUrl || '',
+        practicalUrl: subject.practicalUrl || '',
+       });
     } else {
-      reset({ name: '', semesterId: undefined });
+      reset({ 
+        name: '', 
+        semesterId: undefined,
+        notesUrl: '',
+        pyqUrl: '',
+        syllabusUrl: '',
+        practicalUrl: '',
+      });
     }
   }, [subject, reset]);
 
   const onSubmit = async (data: FormData) => {
     if (!firestore) return;
+    const subjectDataPayload = { ...data };
 
     if (isEditMode && subject) {
       const subjectDocRef = doc(firestore, 'subjects', subject.id);
-      const updateData = { name: data.name, semesterId: data.semesterId };
-      updateDoc(subjectDocRef, updateData)
+      updateDoc(subjectDocRef, subjectDataPayload)
         .then(() => {
           toast({
             title: 'Success',
@@ -81,16 +105,16 @@ export function SubjectFormDialog({
           const permissionError = new FirestorePermissionError({
             path: subjectDocRef.path,
             operation: 'update',
-            requestResourceData: updateData,
+            requestResourceData: subjectDataPayload,
           });
           errorEmitter.emit('permission-error', permissionError);
         });
     } else {
       const subjectCollection = collection(firestore, 'subjects');
       const newSubjectRef = doc(subjectCollection);
-      const subjectData = { ...data, id: newSubjectRef.id };
+      const newSubjectData = { ...subjectDataPayload, id: newSubjectRef.id };
 
-      setDoc(newSubjectRef, subjectData)
+      setDoc(newSubjectRef, newSubjectData)
         .then(() => {
           toast({
             title: 'Success',
@@ -102,7 +126,7 @@ export function SubjectFormDialog({
           const permissionError = new FirestorePermissionError({
             path: newSubjectRef.path,
             operation: 'create',
-            requestResourceData: subjectData,
+            requestResourceData: newSubjectData,
           });
           errorEmitter.emit('permission-error', permissionError);
         });
@@ -111,7 +135,7 @@ export function SubjectFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{isEditMode ? 'Edit Subject' : 'Add New Subject'}</DialogTitle>
         </DialogHeader>
@@ -151,6 +175,28 @@ export function SubjectFormDialog({
               <p className="text-sm text-destructive">{errors.semesterId.message}</p>
             )}
           </div>
+          
+          <div className="space-y-2">
+            <Label htmlFor="notesUrl">Notes URL</Label>
+            <Input id="notesUrl" placeholder="https://..." {...register('notesUrl')} />
+             {errors.notesUrl && <p className="text-sm text-destructive">{errors.notesUrl.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="pyqUrl">PYQs URL</Label>
+            <Input id="pyqUrl" placeholder="https://..." {...register('pyqUrl')} />
+            {errors.pyqUrl && <p className="text-sm text-destructive">{errors.pyqUrl.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="syllabusUrl">Syllabus URL</Label>
+            <Input id="syllabusUrl" placeholder="https://..." {...register('syllabusUrl')} />
+            {errors.syllabusUrl && <p className="text-sm text-destructive">{errors.syllabusUrl.message}</p>}
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="practicalUrl">Practicals URL</Label>
+            <Input id="practicalUrl" placeholder="https://..." {...register('practicalUrl')} />
+            {errors.practicalUrl && <p className="text-sm text-destructive">{errors.practicalUrl.message}</p>}
+          </div>
+
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
@@ -165,3 +211,5 @@ export function SubjectFormDialog({
     </Dialog>
   );
 }
+
+    
