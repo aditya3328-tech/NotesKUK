@@ -100,7 +100,17 @@ export function UserAuthForm({
         description = 'User already exists. Please sign in';
         break;
       case 'auth/popup-closed-by-user':
-        return; // Don't show a toast for this
+      case 'auth/cancelled-popup-request':
+        return; // Don't show a toast for user-cancelled actions
+      case 'auth/account-exists-with-different-credential':
+        description = 'An account with this email already exists using a different sign-in method.';
+        break;
+      default:
+        // Use the more descriptive error message from Firebase if available
+        if (error.message) {
+            description = error.message.replace('Firebase: ', '').replace(`(${error.code}).`,'');
+        }
+        break;
     }
 
     toast({
