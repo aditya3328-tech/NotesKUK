@@ -1,181 +1,125 @@
 'use client';
 
-import { useState } from 'react';
+import Link from 'next/link';
 import { PageHeader } from '@/components/page-header';
-import { Input } from '@/components/ui/input';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Search, FileText } from 'lucide-react';
-import { useAuth } from '@/hooks/use-auth';
-import { LoginDialog } from '@/components/auth/login-dialog';
+import { Card, CardContent } from '@/components/ui/card';
 
-const materials = [
+const SyllabusLogo = () => (
+    <div className="flex flex-col items-center justify-center h-full text-foreground">
+        <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
+        </svg>
+        <span className="mt-2 text-lg font-bold">Syllabus</span>
+        <span className="text-xs text-muted-foreground">by studyloops</span>
+    </div>
+);
+
+const NotesLogo = () => (
+    <div className="flex flex-col items-center justify-center h-full text-foreground">
+        <div className="flex items-center">
+            <span className="text-3xl font-bold tracking-tighter">n</span>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400 -mx-1">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2V3z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
+            </svg>
+            <span className="text-3xl font-bold tracking-tighter">tes</span>
+        </div>
+        <span className="text-md font-semibold">Studyloops</span>
+  </div>
+);
+
+const PyqLogo = () => (
+    <div className="flex flex-col items-center justify-center h-full text-foreground">
+         <svg width="30" height="30" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="text-yellow-400 mb-1 fill-current">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10c.68 0 1.35-.07 2-.2.83-1.03 1.5-2.22 1.95-3.55C14.88 18.6 13.5 19 12 19c-3.86 0-7-3.14-7-7s3.14-7 7-7c1.5 0 2.88.4 4.15 1.25.3-.5.64-1 .99-1.5C15.79 3.12 14.05 2 12 2zm7.5 10c-1.07 0-2.09.25-3 .72.91 1.21 1.5 2.65 1.5 4.28 0 .2-.02.39-.04.58.55.08 1.1.12 1.64.12 2.76 0 5-2.24 5-5s-2.24-5-5-5z"></path>
+        </svg>
+        <span className="text-3xl font-bold tracking-tighter">pyq</span>
+        <svg width="80" height="20" viewBox="0 0 100 20" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-yellow-400">
+            <path d="M10 15 C 30 5, 70 5, 90 15" stroke="currentColor" strokeWidth="2" fill="none"/>
+        </svg>
+        <span className="text-xs text-muted-foreground -mt-2">by studyloops</span>
+  </div>
+);
+
+const PracticalsLogo = () => (
+  <div className="flex flex-col items-center justify-center h-full text-foreground">
+     <svg width="60" height="60" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-cyan-400">
+      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20v2H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 1 4 19.5zM14 8h-4v2h4V8zm-4 4h4v2h-4v-2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"></path>
+    </svg>
+    <span className="mt-2 text-xl font-bold">Practicals</span>
+    <span className="text-xs text-muted-foreground">by Studyloops</span>
+  </div>
+);
+
+const SolvedPyqLogo = () => (
+    <div className="flex flex-col items-center justify-center h-full text-foreground">
+        <span className="text-xl font-bold tracking-tighter">SOLVED</span>
+        <span className="text-3xl font-black tracking-wider border-b-4 border-t-4 border-current -my-1 px-2">PYQ</span>
+        <span className="text-xs text-muted-foreground">by StudyLoops</span>
+  </div>
+);
+
+
+const materialLinks = [
   {
-    id: 1,
-    title: 'Introduction to Calculus',
-    description: 'A comprehensive guide to the fundamentals of calculus, including limits, derivatives, and integrals.',
-    level: 'Beginner',
-    category: 'Math',
-    pdfUrl: '#',
+    title: 'Syllabus',
+    href: '/materials/syllabus',
+    logo: <SyllabusLogo />,
+    color: 'from-blue-500 to-cyan-400',
   },
   {
-    id: 2,
-    title: 'Data Structures in C++',
-    description: 'An in-depth look at common data structures and algorithms for software development using C++.',
-    level: 'Medium',
-    category: 'CSE',
-    pdfUrl: '#',
+    title: 'Notes',
+    href: '/notes',
+    logo: <NotesLogo />,
+    color: 'from-cyan-400 to-green-400',
   },
   {
-    id: 3,
-    title: 'Fundamentals of Physics',
-    description: 'Covering mechanics, thermodynamics, and electromagnetism. Perfect for first-year students.',
-    level: 'Beginner',
-    category: 'Science',
-    pdfUrl: '#',
+    title: 'PYQ',
+    href: '/materials/pyq',
+    logo: <PyqLogo />,
+    color: 'from-yellow-400 to-orange-400',
   },
   {
-    id: 4,
-    title: 'Civil Engineering Basics',
-    description: 'An introductory course on the principles of structural analysis and design.',
-    level: 'Beginner',
-    category: 'Engineering',
-    pdfUrl: '#',
+    title: 'Practicals',
+    href: '/materials/practicals',
+    logo: <PracticalsLogo />,
+    color: 'from-green-400 to-teal-400',
   },
   {
-    id: 5,
-    title: 'World History: Ancient Civilizations',
-    description: 'Explore the history of ancient civilizations from Mesopotamia to the Roman Empire.',
-    level: 'Beginner',
-    category: 'Humanities',
-    pdfUrl: '#',
-  },
-  {
-    id: 6,
-    title: 'Advanced Algorithms',
-    description: 'A deep dive into advanced algorithmic concepts, including dynamic programming and graph theory.',
-    level: 'Advanced',
-    category: 'CSE',
-    pdfUrl: '#',
-  },
-  {
-    id: 7,
-    title: 'Linear Algebra',
-    description: 'Learn about vector spaces, matrices, and linear transformations.',
-    level: 'Medium',
-    category: 'Math',
-    pdfUrl: '#',
-  },
-  {
-    id: 8,
-    title: 'Organic Chemistry',
-    description: 'An overview of the structure, properties, and reactions of organic compounds.',
-    level: 'Medium',
-    category: 'Science',
-    pdfUrl: '#',
-  },
-  {
-    id: 9,
-    title: 'Mechanical Engineering Design',
-    description: 'Principles of machine design and analysis of mechanical components.',
-    level: 'Advanced',
-    category: 'Engineering',
-    pdfUrl: '#',
+    title: 'Solved PYQ',
+    href: '/materials/solved-pyq',
+    logo: <SolvedPyqLogo />,
+    color: 'from-purple-500 to-pink-500',
   },
 ];
 
+
 export default function MaterialsPage() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [category, setCategory] = useState('All');
-  const { user } = useAuth();
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-
-  const categories = ['All', 'Math', 'Science', 'CSE', 'Engineering', 'Humanities'];
-
-  const filteredMaterials = materials.filter(material => {
-    const matchesCategory = category === 'All' || material.category === category;
-    const matchesSearch = material.title.toLowerCase().includes(searchTerm.toLowerCase()) || material.description.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  const handleOpenPdf = (pdfUrl: string) => {
-    if (user) {
-      window.open(pdfUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      setShowLoginDialog(true);
-    }
-  };
-
   return (
     <>
-      <LoginDialog open={showLoginDialog} onOpenChange={setShowLoginDialog} />
       <PageHeader
         title="Study Materials"
-        description="Access a vast library of PDFs and resources."
+        description="Select a category to find the resources you need."
       />
       <div className="flex-1 overflow-auto">
         <div className="p-4 sm:p-6 lg:p-8">
-            <div className="flex flex-col md:flex-row gap-4 mb-8">
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input
-                        placeholder="Search materials by title or description..."
-                        className="pl-10"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
-                <Tabs value={category} onValueChange={setCategory} className="w-full md:w-auto">
-                    <TabsList className="grid w-full grid-cols-3 sm:grid-cols-6 md:w-auto md:grid-cols-none md:flex">
-                        {categories.map(cat => (
-                             <TabsTrigger key={cat} value={cat}>{cat}</TabsTrigger>
-                        ))}
-                    </TabsList>
-                </Tabs>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                {materialLinks.map(material => (
+                    <Link key={material.title} href={material.href} className="group block">
+                        <div className="relative p-0.5 bg-card rounded-xl border border-border/20 hover:border-border/60 transition-all duration-300 transform hover:-translate-y-1 bg-gradient-to-br from-card to-muted/20">
+                            <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${material.color} rounded-t-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300`}></div>
+                            <div className="p-3">
+                                <h3 className="text-center font-semibold text-primary mb-2">{material.title}</h3>
+                                <Card className="aspect-[4/3] w-full overflow-hidden transition-all duration-300 bg-background/50 group-hover:shadow-lg group-hover:shadow-primary/10">
+                                    <CardContent className="p-2 h-full flex items-center justify-center">
+                                        {material.logo}
+                                    </CardContent>
+                                </Card>
+                           </div>
+                        </div>
+                    </Link>
+                ))}
             </div>
-
-            {filteredMaterials.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                    {filteredMaterials.map(material => (
-                        <Card key={material.id} className="flex flex-col transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                            <CardHeader>
-                                <div className="flex justify-between items-start gap-2">
-                                    <CardTitle className="text-xl font-headline">{material.title}</CardTitle>
-                                    <Badge 
-                                        variant={
-                                            material.level === 'Beginner' ? 'secondary' :
-                                            material.level === 'Medium' ? 'default' : 'destructive'
-                                        }
-                                        className="whitespace-nowrap flex-shrink-0"
-                                    >
-                                        {material.level}
-                                    </Badge>
-                                </div>
-                                <CardDescription className="!mt-2 text-accent font-semibold">{material.category}</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex-grow">
-                                <p className="text-muted-foreground text-sm">{material.description}</p>
-                            </CardContent>
-                            <CardFooter>
-                                <Button onClick={() => handleOpenPdf(material.pdfUrl)} className="w-full font-semibold">
-                                    Open PDF <FileText className="ml-2 h-4 w-4" />
-                                </Button>
-                            </CardFooter>
-                        </Card>
-                    ))}
-                </div>
-            ) : (
-                <div className="text-center py-16">
-                    <FileText className="mx-auto h-12 w-12 text-muted-foreground" />
-                    <h2 className="mt-4 text-xl font-semibold">No Materials Found</h2>
-                    <p className="mt-2 text-muted-foreground">
-                        {searchTerm ? `Your search for "${searchTerm}" ` : 'There are no materials '} 
-                        in the "{category}" category.
-                    </p>
-                </div>
-            )}
         </div>
       </div>
     </>
