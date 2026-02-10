@@ -18,11 +18,12 @@ import { Shield, User as UserIcon } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-function UserActions({ user, firestore }: { user: AppUser; firestore: any }) {
+function UserActions({ user }: { user: AppUser }) {
   const { toast } = useToast();
+  const firestore = useFirestore();
 
   const handleRoleChange = async (newRole: 'admin' | 'student') => {
-    if (user.role === newRole) return;
+    if (user.role === newRole || !firestore) return;
 
     const batch = writeBatch(firestore);
     const userDocRef = doc(firestore, 'users', user.uid);
@@ -44,6 +45,7 @@ function UserActions({ user, firestore }: { user: AppUser; firestore: any }) {
   };
 
   const handleBlockToggle = async (isBlocked: boolean) => {
+    if (!firestore) return;
     const userDocRef = doc(firestore, 'users', user.uid);
     updateDoc(userDocRef, { blocked: isBlocked })
       .then(() => {
@@ -72,7 +74,7 @@ function UserActions({ user, firestore }: { user: AppUser; firestore: any }) {
       </Select>
       <div className="flex flex-col items-center gap-1">
         <Switch
-            checked={user.blocked}
+            checked={!!user.blocked}
             onCheckedChange={handleBlockToggle}
             aria-label="Block user"
         />
@@ -153,7 +155,7 @@ export default function UsersPage() {
                       </TableCell>
                       <TableCell>{formatDate(user.signupDate)}</TableCell>
                       <TableCell className="text-right">
-                        {firestore && <UserActions user={user} firestore={firestore} />}
+                        <UserActions user={user} />
                       </TableCell>
                     </TableRow>
                   ))}
