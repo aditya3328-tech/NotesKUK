@@ -30,6 +30,8 @@ const formSchema = z.object({
       message: 'Please enter a valid YouTube URL or embed code.'
     }
   ),
+  pyqUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
+  practicalUrl: z.string().url({ message: 'Please enter a valid URL.' }).optional().or(z.literal('')),
 });
 type FormData = z.infer<typeof formSchema>;
 
@@ -57,6 +59,8 @@ export default function SubjectsPage() {
         notesUrl: '',
         syllabusUrl: '',
         youtubeUrl: '',
+        pyqUrl: '',
+        practicalUrl: '',
     }
   });
 
@@ -68,6 +72,8 @@ export default function SubjectsPage() {
         notesUrl: selectedSubject.notesUrl || '',
         syllabusUrl: selectedSubject.syllabusUrl || '',
         youtubeUrl: selectedSubject.youtubeUrl || '',
+        pyqUrl: selectedSubject.pyqUrl || '',
+        practicalUrl: selectedSubject.practicalUrl || '',
        });
     } else {
       reset({ 
@@ -76,6 +82,8 @@ export default function SubjectsPage() {
         notesUrl: '',
         syllabusUrl: '',
         youtubeUrl: '',
+        pyqUrl: '',
+        practicalUrl: '',
       });
     }
   }, [selectedSubject, reset]);
@@ -240,6 +248,16 @@ export default function SubjectsPage() {
                                 <Input id="youtubeUrl" placeholder="YouTube URL or embed code" {...register('youtubeUrl')} />
                                 {errors.youtubeUrl && <p className="text-sm text-destructive">{errors.youtubeUrl.message}</p>}
                             </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="pyqUrl" className="text-sm font-normal text-muted-foreground">PYQs URL</Label>
+                                <Input id="pyqUrl" placeholder="https://..." {...register('pyqUrl')} />
+                                {errors.pyqUrl && <p className="text-sm text-destructive">{errors.pyqUrl.message}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="practicalUrl" className="text-sm font-normal text-muted-foreground">Practicals URL</Label>
+                                <Input id="practicalUrl" placeholder="https://..." {...register('practicalUrl')} />
+                                {errors.practicalUrl && <p className="text-sm text-destructive">{errors.practicalUrl.message}</p>}
+                            </div>
                         </div>
                      </div>
                 </CardContent>
@@ -274,8 +292,10 @@ export default function SubjectsPage() {
                             {subject.notesUrl && <li><a href={subject.notesUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Notes</a></li>}
                             {subject.syllabusUrl && <li><a href={subject.syllabusUrl} target="_blank"  rel="noopener noreferrer" className="hover:underline text-primary">Syllabus</a></li>}
                             {subject.youtubeUrl && <li><a href={subject.youtubeUrl} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">YouTube Video</a></li>}
+                            {subject.pyqUrl && <li><a href={subject.pyqUrl} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">PYQs</a></li>}
+                            {subject.practicalUrl && <li><a href={subject.practicalUrl} target="_blank" rel="noopener noreferrer" className="hover:underline text-primary">Practicals</a></li>}
                         </ul>
-                        {!(subject.notesUrl || subject.youtubeUrl || subject.syllabusUrl) && (
+                        {!(subject.notesUrl || subject.youtubeUrl || subject.syllabusUrl || subject.pyqUrl || subject.practicalUrl) && (
                             <p className="text-sm text-muted-foreground mt-2">No links attached.</p>
                         )}
                     <div className="flex justify-end gap-2 pt-2">
@@ -302,5 +322,3 @@ export default function SubjectsPage() {
     </>
   );
 }
-
-    

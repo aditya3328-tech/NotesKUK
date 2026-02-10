@@ -38,9 +38,13 @@ function UserActions({ user }: { user: AppUser }) {
     
     batch.commit().then(() => {
       toast({ title: 'Success', description: `${user.displayName}'s role updated to ${newRole}.` });
-    }).catch((e) => {
-        console.error(e);
-        toast({ title: 'Error', description: 'Failed to update user role.', variant: 'destructive' });
+    }).catch(() => {
+        const permissionError = new FirestorePermissionError({
+            path: `users/${user.uid} (batch operation)`,
+            operation: 'write',
+            requestResourceData: { role: newRole },
+        });
+        errorEmitter.emit('permission-error', permissionError);
     });
   };
 

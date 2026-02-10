@@ -22,6 +22,8 @@ export type Subject = {
   notesUrl?: string;
   syllabusUrl?: string;
   youtubeUrl?: string;
+  pyqUrl?: string;
+  practicalUrl?: string;
 };
 
 export type Video = {
@@ -55,5 +57,3 @@ export type Question = {
   option4: string;
   correctAnswer: 'option1' | 'option2' | 'option3' | 'option4';
 };
-
-    
