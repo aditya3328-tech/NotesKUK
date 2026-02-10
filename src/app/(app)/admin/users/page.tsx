@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection, query, orderBy, doc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, query, orderBy, doc, updateDoc, writeBatch, Firestore } from 'firebase/firestore';
 import { AppUser } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -18,9 +18,8 @@ import { Shield, User as UserIcon } from 'lucide-react';
 import { errorEmitter } from '@/firebase/error-emitter';
 import { FirestorePermissionError } from '@/firebase/errors';
 
-function UserActions({ user }: { user: AppUser }) {
+function UserActions({ user, firestore }: { user: AppUser, firestore: Firestore }) {
   const { toast } = useToast();
-  const firestore = useFirestore();
 
   const handleRoleChange = async (newRole: 'admin' | 'student') => {
     if (user.role === newRole || !firestore) return;
@@ -159,7 +158,7 @@ export default function UsersPage() {
                       </TableCell>
                       <TableCell>{formatDate(user.signupDate)}</TableCell>
                       <TableCell className="text-right">
-                        <UserActions user={user} />
+                        <UserActions user={user} firestore={firestore} />
                       </TableCell>
                     </TableRow>
                   ))}
